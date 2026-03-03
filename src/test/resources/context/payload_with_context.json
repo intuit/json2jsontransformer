@@ -1,0 +1,8 @@
+{
+  "eventId": "evt-ctx-001",
+  "sessionId": "sess-ctx-001",
+  "context": [
+    {"key": "userPreferences", "value": {"theme": "dark", "locale": "en-US"}},
+    {"key": "sessionData", "value": {"startTime": "2024-01-15T10:00:00Z"}}
+  ]
+}

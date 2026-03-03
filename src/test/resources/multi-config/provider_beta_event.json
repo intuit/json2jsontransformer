@@ -1,0 +1,15 @@
+{
+  "eventType": "payment.success",
+  "data": {
+    "transactionId": "txn-beta-888",
+    "buyer": {
+      "id": "cust-beta-222"
+    },
+    "total": {
+      "value": 2599,
+      "currency": "eur"
+    },
+    "externalRef": "order-beta-555",
+    "description": "Monthly plan upgrade"
+  }
+}

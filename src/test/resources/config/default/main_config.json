@@ -1,0 +1,328 @@
+{
+  "parser_configs": [
+    {
+      "field_name": "eventId",
+      "is_mandatory": true,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.eventId"],
+            "fallbacks": [
+              {
+                "json_paths": ["$.id"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "sessionId",
+      "is_mandatory": true,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.sessionId"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "userId",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.userId"],
+            "fallbacks": [
+              {
+                "json_paths": ["$.user.id"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "traceId",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.traceId"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "conversationId",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.conversationId"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "role",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.role"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "timestamp",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.timestamp"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "messageType",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "default_value": "text",
+        "mappings": [
+          {
+            "json_paths": ["$.messageType"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "processingMode",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.processingMode"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "routeId",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.routeId"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "routeVersion",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.routeVersion"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "optionId",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.optionId"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "optionVersion",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.optionVersion"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "titleUpper",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.title"],
+            "transformation_class": "org.json2jsontransformer.transform.UpperCaseTransformer"
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "items",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "array",
+        "mappings": [
+          {
+            "target_field": "id",
+            "json_paths": ["$.items[*].id"]
+          },
+          {
+            "target_field": "label",
+            "json_paths": ["$.items[*].value"]
+          },
+          {
+            "target_field": "type",
+            "json_paths": ["$.items[*].type"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "suggestions",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "array",
+        "mappings": [
+          {
+            "target_field": "label",
+            "json_paths": ["$.suggestions[*].label"]
+          },
+          {
+            "target_field": "value",
+            "json_paths": ["$.suggestions[*].value"]
+          },
+          {
+            "target_field": "type",
+            "json_paths": ["$.suggestions[*].type"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "sources",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "array",
+        "mappings": [
+          {
+            "target_field": "label",
+            "json_paths": ["$.sources[*].label"]
+          },
+          {
+            "target_field": "value",
+            "json_paths": ["$.sources[*].value"]
+          },
+          {
+            "target_field": "type",
+            "json_paths": ["$.sources[*].type"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "buttons",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "array",
+        "mappings": [
+          {
+            "target_field": "label",
+            "json_paths": ["$.buttons[*].label"]
+          },
+          {
+            "target_field": "type",
+            "json_paths": ["$.buttons[*].type"]
+          },
+          {
+            "target_field": "value",
+            "json_paths": ["$.buttons[*].value"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "context",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "array",
+        "mappings": [
+          {
+            "target_field": "key",
+            "json_paths": ["$.context[*].key"]
+          },
+          {
+            "target_field": "value",
+            "json_paths": ["$.context[*].value"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "feedback",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "object",
+        "mappings": [
+          {
+            "target_field": "label",
+            "json_paths": ["$.feedback.label"]
+          },
+          {
+            "target_field": "showFeedback",
+            "json_paths": ["$.feedback.showFeedback"],
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "isPreAuth",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "boolean",
+        "default_value": "false",
+        "mappings": [
+          {
+            "json_paths": ["$.isPreAuth"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "statusCode",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "integer",
+        "mappings": [
+          {
+            "json_paths": ["$.statusCode"]
+          }
+        ]
+      }
+    }
+  ]
+}

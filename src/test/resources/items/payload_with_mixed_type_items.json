@@ -1,0 +1,10 @@
+{
+  "eventId": "evt-items-002",
+  "sessionId": "sess-items-002",
+  "role": "assistant",
+  "items": [
+    {"id": "item-1", "type": "text", "value": "Here is a summary of your account."},
+    {"id": "item-2", "type": "markdown", "value": "**Balance**: $1,234.56"},
+    {"id": "item-3", "type": "html", "value": "<b>Status</b>: Active"}
+  ]
+}

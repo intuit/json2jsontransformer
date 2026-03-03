@@ -1,0 +1,13 @@
+{
+  "eventId": "evt-btn-002",
+  "sessionId": "sess-btn-002",
+  "role": "assistant",
+  "buttons": [
+    {"label": "Restart", "type": "action", "value": "restart"},
+    {"label": "End Session", "type": "action", "value": "end-session"}
+  ],
+  "suggestions": [
+    {"label": "Tell me more", "value": "tell-me-more", "type": "suggestion"},
+    {"label": "Show examples", "value": "show-examples", "type": "suggestion"}
+  ]
+}

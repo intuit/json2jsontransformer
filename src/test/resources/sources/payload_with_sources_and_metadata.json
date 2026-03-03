@@ -1,0 +1,22 @@
+{
+  "eventId": "evt-src-002",
+  "sessionId": "sess-src-002",
+  "role": "assistant",
+  "sources": [
+    {
+      "label": "Best Practices",
+      "value": "https://example.com/best-practices",
+      "type": "external-link"
+    },
+    {
+      "label": "Troubleshooting Guide",
+      "value": "https://example.com/troubleshooting",
+      "type": "external-link"
+    },
+    {
+      "label": "Video Tutorial",
+      "value": "https://example.com/tutorial-video",
+      "type": "video"
+    }
+  ]
+}

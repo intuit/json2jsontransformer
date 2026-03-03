@@ -1,0 +1,9 @@
+{
+  "eventId": "evt-src-001",
+  "sessionId": "sess-src-001",
+  "role": "assistant",
+  "sources": [
+    {"label": "Getting Started Guide", "value": "https://example.com/getting-started", "type": "external-link"},
+    {"label": "API Reference", "value": "https://example.com/api-ref", "type": "external-link"}
+  ]
+}

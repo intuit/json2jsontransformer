@@ -1,0 +1,9 @@
+{
+  "eventId": "evt-items-001",
+  "sessionId": "sess-items-001",
+  "role": "assistant",
+  "items": [
+    {"id": "item-a", "type": "text", "value": "Welcome! How can I help you today?"},
+    {"id": "item-b", "type": "text", "value": "I can answer questions about our product."}
+  ]
+}
