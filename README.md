@@ -1,15 +1,31 @@
 # json2jsontransformer
 
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
+[![Java](https://img.shields.io/badge/java-11+-orange.svg)](https://www.oracle.com/java/)
+
 A lightweight, config-driven Java library for transforming one JSON structure into another using [JSONPath](https://github.com/json-path/JsonPath) expressions and pluggable custom transformation logic.
 
 No code changes are needed to add new field mappings — everything is driven by simple JSON config files.
+
+## Features
+
+- 🚀 **Zero code changes** - Add new transformations via JSON config files
+- 📝 **JSONPath-based** - Powerful path expressions for flexible field extraction
+- 🔌 **Pluggable transformers** - Extend with custom transformation logic
+- 🎯 **Multiple config types** - Support different input formats with separate configs
+- ⚡ **Lightweight** - Minimal dependencies, fast execution
+- 🛡️ **Type-safe** - Supports string, array, object, boolean, and integer types
+- 🔄 **Fallback paths** - Graceful handling of missing fields
+- 📦 **Flexible deployment** - Classpath or file-system config loading
 
 ---
 
 ## Table of contents
 
-- [How it works](#how-it-works)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
 - [Quickstart](#quickstart)
+- [How it works](#how-it-works)
 - [Providing your own config (library consumers)](#providing-your-own-config-library-consumers)
 - [Config format reference](#config-format-reference)
   - [Schema types](#schema-types)
@@ -19,7 +35,71 @@ No code changes are needed to add new field mappings — everything is driven by
   - [Nested target fields](#nested-target-fields)
 - [Custom transformer guide](#custom-transformer-guide)
 - [Multi-config example: normalising two webhook formats](#multi-config-example-normalising-two-webhook-formats)
+- [Error handling](#error-handling)
+- [Thread safety](#thread-safety)
+- [Troubleshooting](#troubleshooting)
+- [Building the JAR](#building-the-jar)
 - [Running the tests](#running-the-tests)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
+
+## Prerequisites
+
+- **Java 11 or higher** (tested with Java 11, 17, and 21)
+- **Maven 3.6+** (for building from source)
+- One of the following build tools (for dependency management):
+  - Maven 3.6+
+  - Gradle 7.0+
+
+---
+
+## Installation
+
+### Maven
+
+Add the following dependency to your `pom.xml`:
+
+```xml
+<dependency>
+    <groupId>org.json2jsontransformer</groupId>
+    <artifactId>json2jsontransformer</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
+> **Note:** This adds the regular JAR which requires transitive dependencies. If you prefer a single JAR with all dependencies included (fat JAR), see the [Building the JAR](#building-the-jar) section.
+
+### Gradle
+
+Add the following to your `build.gradle`:
+
+```gradle
+dependencies {
+    implementation 'org.json2jsontransformer:json2jsontransformer:1.0.0'
+}
+```
+
+Or for Kotlin DSL (`build.gradle.kts`):
+
+```kotlin
+dependencies {
+    implementation("org.json2jsontransformer:json2jsontransformer:1.0.0")
+}
+```
+
+### Manual Installation
+
+If the library is not yet published to Maven Central, you can build it locally:
+
+```bash
+git clone <repository-url>
+cd json2jsontransformer
+mvn clean package
+```
+
+Then install the JAR manually or use the fat JAR (`target/json2jsontransformer-1.0.0-fat.jar`) which includes all dependencies.
 
 ---
 
@@ -46,15 +126,7 @@ Each config file declares a list of output fields. For every field you specify:
 
 ## Quickstart
 
-**1. Add the dependency** (Maven):
-
-```xml
-<dependency>
-    <groupId>org.json2jsontransformer</groupId>
-    <artifactId>json2jsontransformer</artifactId>
-    <version>1.0.0</version>
-</dependency>
-```
+**1. Add the dependency** (see [Installation](#installation) above)
 
 **2. Create a config file** at `src/main/resources/config/default/my_config.json`:
 
@@ -199,7 +271,24 @@ Each entry in `parser_configs` maps to one field in the output JSON.
 
 #### `string`
 
-Extracts a scalar value. Multiple `json_paths` are concatenated with a separator (default `" "`).
+Extracts a scalar value. Multiple `json_paths` are concatenated with a separator (default `" "`). You can customize the separator using `sys_args`:
+
+```json
+{
+  "field_name": "fullName",
+  "target_schema": {
+    "type": "string",
+    "mappings": [
+      { 
+        "json_paths": ["$.firstName", "$.lastName"],
+        "sys_args": { "separator": ", " }
+      }
+    ]
+  }
+}
+```
+
+Without custom separator (uses default `" "`):
 
 ```json
 {
@@ -495,6 +584,21 @@ config/
 }
 ```
 
+### Config for Provider Beta (`config/provider-beta/event_config.json`)
+
+```json
+{
+  "parser_configs": [
+    { "field_name": "eventId",    "is_mandatory": true,  "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.data.transactionId"] }] } },
+    { "field_name": "eventType",  "is_mandatory": true,  "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.eventType"] }] } },
+    { "field_name": "customerId", "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.data.buyer.id"] }] } },
+    { "field_name": "amount",     "is_mandatory": false, "target_schema": { "type": "integer", "mappings": [{ "json_paths": ["$.data.total.value"] }] } },
+    { "field_name": "currency",   "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.data.total.currency"], "transformation_class": "org.json2jsontransformer.transform.UpperCaseTransformer" }] } },
+    { "field_name": "orderId",    "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.data.externalRef"] }] } }
+  ]
+}
+```
+
 ### Java usage
 
 ```java
@@ -507,6 +611,221 @@ String normalised = transformer.transformJson(incomingEvent, configType);
 
 ---
 
+## Error handling
+
+The library throws several exceptions that you should handle in your code:
+
+### `MissingFieldsException`
+
+Thrown when one or more fields marked `is_mandatory: true` in the config cannot be resolved from the input JSON.
+
+```java
+try {
+    String output = transformer.transformJson(inputJson, "default");
+} catch (MissingFieldsException e) {
+    System.err.println("Missing mandatory fields: " + e.getFields());
+    // e.getFields() returns List<String> of missing field names
+}
+```
+
+### `IOException`
+
+Thrown when the input JSON string is malformed or cannot be parsed.
+
+```java
+try {
+    String output = transformer.transformJson(inputJson, "default");
+} catch (IOException e) {
+    System.err.println("Invalid JSON input: " + e.getMessage());
+}
+```
+
+### `IllegalArgumentException`
+
+Thrown when the specified `configType` doesn't exist or wasn't loaded.
+
+```java
+try {
+    String output = transformer.transformJson(inputJson, "nonexistent-config");
+} catch (IllegalArgumentException e) {
+    System.err.println("Config type not found: " + e.getMessage());
+    // Message includes available config types
+}
+```
+
+### `URISyntaxException` / `IOException` (from JsonSchemaLoader)
+
+Thrown during initialization when config files cannot be loaded:
+
+```java
+try {
+    JsonSchemaLoader loader = new JsonSchemaLoader();
+    JsonTransformer transformer = new JsonTransformer(loader);
+} catch (URISyntaxException | IOException e) {
+    System.err.println("Failed to load configs: " + e.getMessage());
+}
+```
+
+### Complete error handling example
+
+```java
+public String transformSafely(String inputJson, String configType) {
+    try {
+        JsonSchemaLoader loader = new JsonSchemaLoader();
+        JsonTransformer transformer = new JsonTransformer(loader);
+        return transformer.transformJson(inputJson, configType);
+    } catch (MissingFieldsException e) {
+        log.error("Missing mandatory fields: {}", e.getFields());
+        throw new BusinessException("Required fields missing", e);
+    } catch (IllegalArgumentException e) {
+        log.error("Invalid config type: {}", configType);
+        throw new BusinessException("Config type not found", e);
+    } catch (IOException e) {
+        log.error("Invalid JSON input", e);
+        throw new BusinessException("Malformed JSON", e);
+    } catch (URISyntaxException | IOException e) {
+        log.error("Failed to initialize transformer", e);
+        throw new BusinessException("Initialization failed", e);
+    }
+}
+```
+
+---
+
+## Thread safety
+
+`JsonTransformer` and `JsonSchemaLoader` are **thread-safe** for concurrent read operations:
+
+- ✅ **Safe**: Multiple threads can call `transformJson()` concurrently with the same `JsonTransformer` instance
+- ✅ **Safe**: Configs are loaded once at initialization and cached
+- ✅ **Safe**: Custom transformers are instantiated once and cached (must be stateless)
+
+**Important**: Custom `Transformation` implementations must be **stateless** since they are cached and reused across threads. Do not store instance variables that could cause race conditions.
+
+---
+
+## Troubleshooting
+
+### Config files not found
+
+**Problem**: `JsonSchemaLoader` warns "No config directory found on classpath"
+
+**Solutions**:
+1. Ensure config files are in `src/main/resources/config/<configType>/`
+2. Verify files are included in the JAR (check `target/classes/` after build)
+3. Use explicit path: `new JsonSchemaLoader("my-custom-path/")`
+4. Use file-system path: `new JsonSchemaLoader(Paths.get("/path/to/configs"))`
+
+### ConfigType not found
+
+**Problem**: `IllegalArgumentException: No config loaded for configType='xyz'`
+
+**Solutions**:
+1. Check the directory name matches exactly (case-sensitive)
+2. Verify at least one `.json` file exists in that directory
+3. List available configs: `transformer.getConfigsMap().keySet()`
+
+### Custom transformer class not found
+
+**Problem**: Transformer class cannot be instantiated
+
+**Solutions**:
+1. Ensure the class implements `Transformation` interface
+2. Verify fully-qualified class name in config matches exactly
+3. Check the class is on the classpath
+4. Ensure the class has a no-arg constructor
+5. Check logs for specific error messages
+
+### JSONPath not working
+
+**Problem**: Fields are not being extracted
+
+**Solutions**:
+1. Test JSONPath expressions using [JSONPath Evaluator](https://jsonpath.com/)
+2. Verify the input JSON structure matches your paths
+3. Check for typos in field names (case-sensitive)
+4. Use fallback paths for optional fields
+5. Enable debug logging to see what's being extracted
+
+### Malformed JSON
+
+**Problem**: `IOException` when parsing input
+
+**Solutions**:
+1. Validate input JSON using a JSON validator
+2. Check for unescaped control characters (library allows them, but verify)
+3. Ensure proper encoding (UTF-8)
+
+---
+
+## Building the JAR
+
+The project supports building two types of JAR files:
+
+### Regular JAR (Default)
+
+The regular JAR contains only the library classes and requires clients to add transitive dependencies.
+
+**Build command:**
+```bash
+mvn clean package
+```
+
+This creates: `target/json2jsontransformer-1.0.0.jar`
+
+**When to use:**
+- Maven/Gradle projects that can manage dependencies
+- When you want to control dependency versions
+- Smaller JAR size (~33KB)
+
+**Required dependencies** (if using regular JAR):
+- `com.fasterxml.jackson.core:jackson-databind:2.17.2`
+- `com.jayway.jsonpath:json-path:2.9.0`
+- `net.minidev:json-smart:2.5.2`
+- `org.apache.commons:commons-lang3:3.14.0`
+- `commons-collections:commons-collections:3.2.2`
+- `org.slf4j:slf4j-api:2.0.13`
+
+### Fat JAR (Uber JAR)
+
+The fat JAR includes all transitive dependencies bundled, so clients don't need to add them separately.
+
+**Build command:**
+```bash
+mvn clean package
+```
+
+This creates both:
+- `target/json2jsontransformer-1.0.0.jar` (regular JAR)
+- `target/json2jsontransformer-1.0.0-fat.jar` (fat JAR with all dependencies)
+
+**When to use:**
+- Standalone applications
+- Non-Maven/Gradle projects
+- Simple deployment scenarios
+- When you want a single JAR file
+
+**Note:** The fat JAR is larger (~4MB) but includes everything needed to run. The regular JAR is only ~33KB but requires clients to add transitive dependencies.
+
+### Build Options
+
+**Skip tests:**
+```bash
+mvn clean package -DskipTests
+```
+
+**Build only regular JAR** (skip fat JAR):
+```bash
+mvn clean package -Dmaven.shade.skip=true
+```
+
+**Build only fat JAR** (skip regular JAR):
+```bash
+mvn clean package -Dmaven.jar.skip=true
+```
+
+---
+
 ## Running the tests
 
 ```bash
@@ -514,3 +833,52 @@ mvn test
 ```
 
 Tests cover all five schema types (`string`, `array`, `object`, `boolean`, `integer`), fallback paths, default values, mandatory field enforcement, custom transformers, and multi-config routing.
+
+---
+
+## Contributing
+
+Contributions are welcome! Please follow these guidelines:
+
+1. **Fork the repository** and create a feature branch
+2. **Write tests** for new functionality
+3. **Follow existing code style** and conventions
+4. **Update documentation** as needed
+5. **Submit a pull request** with a clear description
+
+### Development setup
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd json2jsontransformer
+
+# Build and run tests
+mvn clean test
+
+# Build JARs
+mvn clean package
+```
+
+### Reporting issues
+
+Please report bugs or request features by opening an issue on GitHub. Include:
+- Library version
+- Java version
+- Steps to reproduce
+- Expected vs actual behavior
+- Relevant code/config examples
+
+---
+
+## License
+
+This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## Links
+
+- **Repository**: [GitHub](https://github.com/intuit/json2jsontrasnformer)
+- **Issues**: [GitHub Issues](https://github.com/intuit/json2jsontrasnformer/issues)
+- **JSONPath Documentation**: [JSONPath](https://github.com/json-path/JsonPath)
