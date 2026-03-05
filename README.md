@@ -94,7 +94,7 @@ dependencies {
 If the library is not yet published to Maven Central, you can build it locally:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/intuit/json2jsontransformer.git
 cd json2jsontransformer
 mvn clean package
 ```
@@ -850,7 +850,7 @@ Contributions are welcome! Please follow these guidelines:
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/intuit/json2jsontransformer.git
 cd json2jsontransformer
 
 # Build and run tests
@@ -879,6 +879,6 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 
 ## Links
 
-- **Repository**: [GitHub](https://github.com/intuit/json2jsontrasnformer)
-- **Issues**: [GitHub Issues](https://github.com/intuit/json2jsontrasnformer/issues)
+- **Repository**: [GitHub](https://github.com/intuit/json2jsontransformer)
+- **Issues**: [GitHub Issues](https://github.com/intuit/json2jsontransformer/issues)
 - **JSONPath Documentation**: [JSONPath](https://github.com/json-path/JsonPath)
