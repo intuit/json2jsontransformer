@@ -7,6 +7,7 @@ import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import org.json2jsontransformer.config.JsonTransformerConfig;
 import org.json2jsontransformer.exceptions.MissingFieldsException;
+import org.json2jsontransformer.transform.StringObjectTransformer;
 import org.json2jsontransformer.transform.Transformation;
 import org.json2jsontransformer.transformations.JsonSchemaLoader;
 import org.junit.Assert;
@@ -728,6 +729,110 @@ public class JsonTransformerTest {
                                                                                     extractJsonField(resultJson, "$.objectFallbackWithTarget"));
         assertEquals("{\"nested\":{\"objectField\":{\"key\":\"fallbackTransformedObjectValue\"}}}",
                                                                                     extractJsonField(resultJson, "$.objectFallbackTransformedWithTarget"));
+    }
+
+    // ── sys_args.separator ──────────────────────────────────────────────────
+
+    @Test
+    public void testSeparator() throws Exception {
+        String inputJson = "{\"firstName\": \"John\", \"lastName\": \"Doe\", "
+                + "\"arrayKey\": [\"v1\"], \"arrayKey34\": [\"v1\"], "
+                + "\"stringKey678\": \"x\", \"objectKey34\": {\"key\": \"v\"}}";
+        String resultJson = jsonTransformerWithMockSchema.transformJson(inputJson, DEFAULT);
+        assertEquals("John,Doe", extractJsonField(resultJson, "$.stringWithSeparator"));
+    }
+
+    // ── Array fallback with multiple json_paths ──────────────────────────────
+
+    @Test
+    public void testArrayFallbackMultiplePaths() throws Exception {
+        String inputJson = "{\"fallbackData\": [\"alpha\", \"beta\"], "
+                + "\"arrayKey\": [\"v1\"], \"arrayKey34\": [\"v1\"], "
+                + "\"stringKey678\": \"x\", \"objectKey34\": {\"key\": \"v\"}}";
+        String resultJson = jsonTransformerWithMockSchema.transformJson(inputJson, DEFAULT);
+        assertEquals("[\"alpha\",\"beta\"]", extractJsonField(resultJson, "$.arrayFallbackMultiPath"));
+    }
+
+    // ── Integer schema: Long input ───────────────────────────────────────────
+
+    @Test
+    public void testIntegerSchemaWithLongValue() throws Exception {
+        long longVal = 2_000_000_000L;
+        String inputJson = String.format("{\"bigNumber\": %d, "
+                + "\"arrayKey\": [\"v1\"], \"arrayKey34\": [\"v1\"], "
+                + "\"stringKey678\": \"x\", \"objectKey34\": {\"key\": \"v\"}}", longVal);
+        String resultJson = jsonTransformerWithMockSchema.transformJson(inputJson, DEFAULT);
+        int expected = (int) longVal;
+        assertEquals(expected, (int) JsonPath.parse(resultJson).read("$.integerFromLong", Integer.class));
+    }
+
+    // ── transformJson(String) single-config overload ─────────────────────────
+
+    @Test
+    public void testTransformJsonSingleConfigOverload_success() throws Exception {
+        // jsonTransformerWithMockSchema has exactly one config type ("default")
+        String inputJson = "{\"arrayKey\": [\"v1\"], \"arrayKey34\": [\"v1\"], "
+                + "\"stringKey678\": \"x\", \"objectKey34\": {\"key\": \"v\"}}";
+        String resultJson = jsonTransformerWithMockSchema.transformJson(inputJson);
+        assertNotNull(resultJson);
+    }
+
+    @Test
+    public void testTransformJsonSingleConfigOverload_throwsForMultipleTypes() {
+        // transformer (from setUp) has three config types: default, provider-alpha, provider-beta
+        String inputJson = "{\"eventId\": \"e1\", \"sessionId\": \"s1\"}";
+        assertThrows(IllegalStateException.class,
+                () -> transformer.transformJson(inputJson),
+                "Should throw when multiple config types are loaded");
+    }
+
+    // ── StringObjectTransformer ──────────────────────────────────────────────
+
+    @Test
+    public void testStringObjectTransformer_scalarValues() {
+        StringObjectTransformer t = new StringObjectTransformer();
+        DocumentContext ctx = JsonPath.parse("{\"name\":\"Alice\",\"count\":42,\"active\":true}");
+        assertEquals("Alice", t.transformWithPaths(ctx, List.of("$.name"),   null));
+        assertEquals("42",    t.transformWithPaths(ctx, List.of("$.count"),  null));
+        assertEquals("true",  t.transformWithPaths(ctx, List.of("$.active"), null));
+    }
+
+    @Test
+    public void testStringObjectTransformer_objectToJsonString() throws Exception {
+        StringObjectTransformer t = new StringObjectTransformer();
+        DocumentContext ctx = JsonPath.parse("{\"payload\":{\"key\":\"val\",\"num\":1}}");
+        Object result = t.transformWithPaths(ctx, List.of("$.payload"), null);
+        assertNotNull(result);
+        assertTrue(result instanceof String, "Expected JSON string for object input");
+        JsonNode parsed = new ObjectMapper().readTree((String) result);
+        assertEquals("val", parsed.get("key").asText());
+    }
+
+    @Test
+    public void testStringObjectTransformer_arrayToJsonString() throws Exception {
+        StringObjectTransformer t = new StringObjectTransformer();
+        DocumentContext ctx = JsonPath.parse("{\"items\":[\"a\",\"b\",\"c\"]}");
+        Object result = t.transformWithPaths(ctx, List.of("$.items"), null);
+        assertNotNull(result);
+        assertTrue(result instanceof String, "Expected JSON string for array input");
+        JsonNode parsed = new ObjectMapper().readTree((String) result);
+        assertTrue(parsed.isArray());
+        assertEquals(3, parsed.size());
+    }
+
+    @Test
+    public void testStringObjectTransformer_pathNotFound_returnsNull() {
+        StringObjectTransformer t = new StringObjectTransformer();
+        DocumentContext ctx = JsonPath.parse("{\"foo\":\"bar\"}");
+        assertNull(t.transformWithPaths(ctx, List.of("$.missing"), null));
+    }
+
+    @Test
+    public void testStringObjectTransformer_multiPath_firstMissing_secondFound() {
+        StringObjectTransformer t = new StringObjectTransformer();
+        DocumentContext ctx = JsonPath.parse("{\"b\":\"found\"}");
+        Object result = t.transformWithPaths(ctx, List.of("$.a", "$.b"), null);
+        assertEquals("found", result);
     }
 
     // ── Utility methods ──────────────────────────────────────────────────────

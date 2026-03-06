@@ -24,8 +24,8 @@ No code changes are needed to add new field mappings — everything is driven by
 
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
-- [Quickstart](#quickstart)
 - [How it works](#how-it-works)
+- [Quickstart](#quickstart)
 - [Providing your own config (library consumers)](#providing-your-own-config-library-consumers)
 - [Config format reference](#config-format-reference)
   - [Schema types](#schema-types)
@@ -48,9 +48,8 @@ No code changes are needed to add new field mappings — everything is driven by
 ## Prerequisites
 
 - **Java 11 or higher** (tested with Java 11, 17, and 21)
-- **Maven 3.6+** (for building from source)
-- One of the following build tools (for dependency management):
-  - Maven 3.6+
+- One of the following build tools:
+  - Maven 3.6+ (also required for building from source)
   - Gradle 7.0+
 
 ---
@@ -94,7 +93,7 @@ dependencies {
 If the library is not yet published to Maven Central, you can build it locally:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/intuit/json2jsontransformer.git
 cd json2jsontransformer
 mvn clean package
 ```
@@ -683,7 +682,7 @@ public String transformSafely(String inputJson, String configType) {
     } catch (IOException e) {
         log.error("Invalid JSON input", e);
         throw new BusinessException("Malformed JSON", e);
-    } catch (URISyntaxException | IOException e) {
+    } catch (URISyntaxException e) {
         log.error("Failed to initialize transformer", e);
         throw new BusinessException("Initialization failed", e);
     }
@@ -819,11 +818,6 @@ mvn clean package -DskipTests
 mvn clean package -Dmaven.shade.skip=true
 ```
 
-**Build only fat JAR** (skip regular JAR):
-```bash
-mvn clean package -Dmaven.jar.skip=true
-```
-
 ---
 
 ## Running the tests
@@ -850,7 +844,7 @@ Contributions are welcome! Please follow these guidelines:
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/intuit/json2jsontransformer.git
 cd json2jsontransformer
 
 # Build and run tests
@@ -873,12 +867,12 @@ Please report bugs or request features by opening an issue on GitHub. Include:
 
 ## License
 
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 ---
 
 ## Links
 
-- **Repository**: [GitHub](https://github.com/intuit/json2jsontrasnformer)
-- **Issues**: [GitHub Issues](https://github.com/intuit/json2jsontrasnformer/issues)
+- **Repository**: [GitHub](https://github.com/intuit/json2jsontransformer)
+- **Issues**: [GitHub Issues](https://github.com/intuit/json2jsontransformer/issues)
 - **JSONPath Documentation**: [JSONPath](https://github.com/json-path/JsonPath)
