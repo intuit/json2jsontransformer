@@ -1,5 +1,6 @@
 package org.json2jsontransformer.config;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,6 +16,7 @@ import java.util.List;
  */
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class TargetSchema implements Serializable {
 
     /**
@@ -25,10 +27,6 @@ public class TargetSchema implements Serializable {
 
     /** One or more mappings that contribute to the output value. */
     private List<SchemaMapping> mappings;
-
-    /** Class-level transformation (less common; prefer per-mapping {@code transformation_class}). */
-    @JsonProperty("transformation_class")
-    private String transformationClass;
 
     /**
      * Value returned when all mappings and fallbacks produce {@code null}.

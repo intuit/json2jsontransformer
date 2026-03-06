@@ -185,6 +185,8 @@ public class JsonTransformer implements Serializable {
                     Object readValue = inputContext.read(jsonPath);
                     if (readValue instanceof Integer) {
                         return readValue;
+                    } else if (readValue instanceof Long) {
+                        return ((Long) readValue).intValue();
                     } else if (readValue instanceof String) {
                         return Integer.parseInt((String) readValue);
                     }
@@ -417,7 +419,8 @@ public class JsonTransformer implements Serializable {
                     Transformation transformation = jsonSchemaLoader.getTransformationCache().get(fallback.getTransformationClass());
                     result = transformation.transformWithPaths(inputContext, fallback.getJsonPaths(), fallback.getSysArgs());
                 } else {
-                    result = inputContext.read(fallback.getJsonPaths().get(0));
+                    List<Object> extracted = extractValues(inputContext, fallback.getJsonPaths());
+                    result = extracted.isEmpty() ? null : extracted;
                 }
 
                 if (result instanceof List) {

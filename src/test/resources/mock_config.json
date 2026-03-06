@@ -342,6 +342,48 @@
             }
           ]
         }
+      },
+      {
+        "field_name": "stringWithSeparator",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "string",
+          "mappings": [
+            {
+              "json_paths": ["$.firstName", "$.lastName"],
+              "sys_args": { "separator": "," }
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayFallbackMultiPath",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "json_paths": ["$.missingPrimary"],
+              "fallbacks": [
+                {
+                  "json_paths": ["$.missingFallback1", "$.fallbackData"]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "integerFromLong",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "integer",
+          "mappings": [
+            {
+              "json_paths": ["$.bigNumber"]
+            }
+          ]
+        }
       }
     ]
   }
