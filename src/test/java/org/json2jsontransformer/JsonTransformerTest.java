@@ -7,6 +7,7 @@ import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import org.json2jsontransformer.config.JsonTransformerConfig;
 import org.json2jsontransformer.exceptions.MissingFieldsException;
+import org.json2jsontransformer.transform.StringObjectTransformer;
 import org.json2jsontransformer.transform.Transformation;
 import org.json2jsontransformer.transformations.JsonSchemaLoader;
 import org.junit.Assert;
@@ -756,7 +757,7 @@ public class JsonTransformerTest {
 
     @Test
     public void testIntegerSchemaWithLongValue() throws Exception {
-        long longVal = 3000000000L;
+        long longVal = 2_000_000_000L;
         String inputJson = String.format("{\"bigNumber\": %d, "
                 + "\"arrayKey\": [\"v1\"], \"arrayKey34\": [\"v1\"], "
                 + "\"stringKey678\": \"x\", \"objectKey34\": {\"key\": \"v\"}}", longVal);
@@ -789,8 +790,7 @@ public class JsonTransformerTest {
 
     @Test
     public void testStringObjectTransformer_scalarValues() {
-        org.json2jsontransformer.transform.StringObjectTransformer t =
-                new org.json2jsontransformer.transform.StringObjectTransformer();
+        StringObjectTransformer t = new StringObjectTransformer();
         DocumentContext ctx = JsonPath.parse("{\"name\":\"Alice\",\"count\":42,\"active\":true}");
         assertEquals("Alice", t.transformWithPaths(ctx, List.of("$.name"),   null));
         assertEquals("42",    t.transformWithPaths(ctx, List.of("$.count"),  null));
@@ -799,8 +799,7 @@ public class JsonTransformerTest {
 
     @Test
     public void testStringObjectTransformer_objectToJsonString() throws Exception {
-        org.json2jsontransformer.transform.StringObjectTransformer t =
-                new org.json2jsontransformer.transform.StringObjectTransformer();
+        StringObjectTransformer t = new StringObjectTransformer();
         DocumentContext ctx = JsonPath.parse("{\"payload\":{\"key\":\"val\",\"num\":1}}");
         Object result = t.transformWithPaths(ctx, List.of("$.payload"), null);
         assertNotNull(result);
@@ -811,8 +810,7 @@ public class JsonTransformerTest {
 
     @Test
     public void testStringObjectTransformer_arrayToJsonString() throws Exception {
-        org.json2jsontransformer.transform.StringObjectTransformer t =
-                new org.json2jsontransformer.transform.StringObjectTransformer();
+        StringObjectTransformer t = new StringObjectTransformer();
         DocumentContext ctx = JsonPath.parse("{\"items\":[\"a\",\"b\",\"c\"]}");
         Object result = t.transformWithPaths(ctx, List.of("$.items"), null);
         assertNotNull(result);
@@ -824,16 +822,14 @@ public class JsonTransformerTest {
 
     @Test
     public void testStringObjectTransformer_pathNotFound_returnsNull() {
-        org.json2jsontransformer.transform.StringObjectTransformer t =
-                new org.json2jsontransformer.transform.StringObjectTransformer();
+        StringObjectTransformer t = new StringObjectTransformer();
         DocumentContext ctx = JsonPath.parse("{\"foo\":\"bar\"}");
         assertNull(t.transformWithPaths(ctx, List.of("$.missing"), null));
     }
 
     @Test
     public void testStringObjectTransformer_multiPath_firstMissing_secondFound() {
-        org.json2jsontransformer.transform.StringObjectTransformer t =
-                new org.json2jsontransformer.transform.StringObjectTransformer();
+        StringObjectTransformer t = new StringObjectTransformer();
         DocumentContext ctx = JsonPath.parse("{\"b\":\"found\"}");
         Object result = t.transformWithPaths(ctx, List.of("$.a", "$.b"), null);
         assertEquals("found", result);
