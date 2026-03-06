@@ -159,24 +159,17 @@ Each config file declares a list of output fields. For every field you specify:
 
 **3. Transform JSON in code**:
 
-`JsonSchemaLoader` declares checked exceptions — handle them in your method:
-
 ```java
-// Option A — propagate (suits main methods and tests)
-public static void main(String[] args) throws Exception {
-    JsonTransformer transformer = new JsonTransformer(new JsonSchemaLoader());
-    String inputJson = "{\"user\": {\"id\": \"u-001\", \"email\": \"alex@example.com\"}}";
-    String outputJson = transformer.transformJson(inputJson, "default");
-    // → {"email":"alex@example.com","userId":"u-001"}
-}
+// JsonSchemaLoader constructors are unchecked — no try-catch needed around initialization.
+// Only transformJson throws a checked IOException (malformed input JSON).
+JsonTransformer transformer = new JsonTransformer(new JsonSchemaLoader());
 
-// Option B — catch explicitly
+String inputJson = "{\"user\": {\"id\": \"u-001\", \"email\": \"alex@example.com\"}}";
 try {
-    JsonTransformer transformer = new JsonTransformer(new JsonSchemaLoader());
-    String inputJson = "{\"user\": {\"id\": \"u-001\", \"email\": \"alex@example.com\"}}";
     String outputJson = transformer.transformJson(inputJson, "default");
-} catch (URISyntaxException | IOException e) {
-    // config loading failed or input JSON is malformed
+    // → {"userId":"u-001","email":"alex@example.com"}
+} catch (IOException e) {
+    // inputJson was malformed
 }
 ```
 
@@ -187,7 +180,7 @@ try {
 The library JAR ships with **no bundled configs**. You supply the config files that
 describe your own field mappings. There are three ways to do this.
 
-> **Exception handling**: All `JsonSchemaLoader` constructors declare `throws URISyntaxException, IOException`. Wrap instantiation in a try-catch or add the exceptions to your method signature (see the [Error handling](#error-handling) section).
+> **Exception handling**: `JsonSchemaLoader` constructors throw unchecked exceptions — `IllegalStateException` for a bad classpath path and `UncheckedIOException` if files cannot be read. No try-catch is required unless you want to handle initialization failures explicitly. Only `transformJson` throws a checked `IOException` (malformed input JSON).
 
 ### Option 1 — Default classpath convention (recommended)
 
@@ -621,7 +614,6 @@ config/
 ### Java usage
 
 ```java
-// JsonSchemaLoader throws URISyntaxException, IOException — propagate or catch
 JsonTransformer transformer = new JsonTransformer(new JsonSchemaLoader());
 
 // Route each event to its config type
@@ -676,27 +668,31 @@ try {
 }
 ```
 
-### `URISyntaxException` / `IOException` (from JsonSchemaLoader)
+### `IllegalStateException` / `UncheckedIOException` (from JsonSchemaLoader)
 
-Thrown during initialization when config files cannot be loaded:
+`JsonSchemaLoader` constructors throw **unchecked** exceptions so they integrate cleanly into Spring `@Bean` methods and other factory contexts. Catch them only if you need to handle initialization failures explicitly:
 
 ```java
 try {
     JsonSchemaLoader loader = new JsonSchemaLoader();
     JsonTransformer transformer = new JsonTransformer(loader);
-} catch (URISyntaxException | IOException e) {
-    System.err.println("Failed to load configs: " + e.getMessage());
+} catch (UncheckedIOException e) {
+    System.err.println("Could not read config files: " + e.getMessage());
+} catch (IllegalStateException e) {
+    System.err.println("Invalid config path: " + e.getMessage());
 }
 ```
 
 ### Complete error handling example
 
 ```java
+// JsonSchemaLoader is typically a singleton — create once and reuse across calls.
+// Its constructors are unchecked so they work naturally in @Bean methods or static fields.
+private static final JsonTransformer TRANSFORMER = new JsonTransformer(new JsonSchemaLoader());
+
 public String transformSafely(String inputJson, String configType) {
     try {
-        JsonSchemaLoader loader = new JsonSchemaLoader();
-        JsonTransformer transformer = new JsonTransformer(loader);
-        return transformer.transformJson(inputJson, configType);
+        return TRANSFORMER.transformJson(inputJson, configType);
     } catch (MissingFieldsException e) {
         log.error("Missing mandatory fields: {}", e.getFields());
         throw new BusinessException("Required fields missing", e);
@@ -706,9 +702,6 @@ public String transformSafely(String inputJson, String configType) {
     } catch (IOException e) {
         log.error("Invalid JSON input", e);
         throw new BusinessException("Malformed JSON", e);
-    } catch (URISyntaxException e) {
-        log.error("Failed to initialize transformer", e);
-        throw new BusinessException("Initialization failed", e);
     }
 }
 ```
@@ -778,6 +771,22 @@ public String transformSafely(String inputJson, String configType) {
 1. Validate input JSON using a JSON validator
 2. Check for unescaped control characters (library allows them, but verify)
 3. Ensure proper encoding (UTF-8)
+
+### No log output at all (missing SLF4J backend)
+
+**Problem**: The library logs internally via SLF4J (`slf4j-api`). If your project has no SLF4J backend on the classpath, all log output — including WARN messages about missing paths and ERROR messages about mandatory fields — is silently discarded. A transform that returns wrong data may produce zero log output to diagnose with.
+
+**Solution**: Add a logging backend to your project. For most applications, Logback is the simplest choice:
+
+```xml
+<dependency>
+    <groupId>ch.qos.logback</groupId>
+    <artifactId>logback-classic</artifactId>
+    <version>1.5.6</version>
+</dependency>
+```
+
+Spring Boot and Quarkus bundle a backend automatically, so this only affects plain Maven/Gradle applications.
 
 ### Verbose DEBUG logging from JSONPath
 

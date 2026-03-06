@@ -192,11 +192,11 @@ public class JsonTransformer implements Serializable {
                         return Integer.parseInt((String) readValue);
                     }
                 } catch (PathNotFoundException e) {
-                    log.warn("Path not found: {}; field={}", jsonPath, fieldName);
+                    log.warn("Path not found: '{}'; field='{}'", jsonPath, fieldName);
                 } catch (NumberFormatException e) {
-                    log.warn("Cannot parse integer from path={}; field={}", jsonPath, fieldName);
+                    log.warn("Cannot parse integer from path='{}'; field='{}'", jsonPath, fieldName);
                 } catch (Exception e) {
-                    log.warn("Error reading path={} for field={}; exception={}", jsonPath, fieldName, e.getClass().getSimpleName());
+                    log.warn("Error reading path='{}'; field='{}'; exception={}", jsonPath, fieldName, e.getClass().getSimpleName());
                 }
             }
         }
@@ -217,9 +217,9 @@ public class JsonTransformer implements Serializable {
                         return convertStringToBoolean((String) readValue);
                     }
                 } catch (PathNotFoundException e) {
-                    log.warn("Path not found: {}; field={}", jsonPath, fieldName);
+                    log.warn("Path not found: '{}'; field='{}'", jsonPath, fieldName);
                 } catch (Exception e) {
-                    log.warn("Error reading path={}; exception={}", jsonPath, e.getClass().getSimpleName());
+                    log.warn("Error reading path='{}'; field='{}'; exception={}", jsonPath, fieldName, e.getClass().getSimpleName());
                 }
             }
         }
@@ -231,7 +231,7 @@ public class JsonTransformer implements Serializable {
     private Object handleArraySchema(DocumentContext inputContext, TargetSchema targetSchema, String fieldName) {
         List<Object> arrayResults = new ArrayList<>();
         List<SchemaMapping> mappings = targetSchema.getMappings();
-        Map<String, List<Object>> tempResults = new HashMap<>();
+        Map<String, List<Object>> tempResults = new LinkedHashMap<>();
         List<Object> valuesWithoutTargetField = new ArrayList<>();
 
         for (SchemaMapping mapping : mappings) {
