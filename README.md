@@ -52,6 +52,11 @@ No code changes are needed to add new field mappings — everything is driven by
   - Maven 3.6+ (also required for building from source)
   - Gradle 7.0+
 
+> **Note:** Ensure `JAVA_HOME` points to a Java 11+ JDK before running Maven. On macOS with multiple JDK installations:
+> ```bash
+> export JAVA_HOME=$(/usr/libexec/java_home -v 11)
+> ```
+
 ---
 
 ## Installation
@@ -95,10 +100,10 @@ If the library is not yet published to Maven Central, you can build it locally:
 ```bash
 git clone https://github.com/intuit/json2jsontransformer.git
 cd json2jsontransformer
-mvn clean package
+mvn clean install -DskipTests
 ```
 
-Then install the JAR manually or use the fat JAR (`target/json2jsontransformer-1.0.0-fat.jar`) which includes all dependencies.
+`install` (not `package`) is required — it copies the JAR into your local `~/.m2` repository so other Maven projects on the same machine can resolve the dependency. Then add the coordinates to your consumer project's `pom.xml` as shown in the Maven section above.
 
 ---
 
@@ -154,12 +159,25 @@ Each config file declares a list of output fields. For every field you specify:
 
 **3. Transform JSON in code**:
 
-```java
-JsonTransformer transformer = new JsonTransformer(new JsonSchemaLoader());
+`JsonSchemaLoader` declares checked exceptions — handle them in your method:
 
-String inputJson = "{\"user\": {\"id\": \"u-001\", \"email\": \"alex@example.com\"}}";
-String outputJson = transformer.transformJson(inputJson, "default");
-// → {"userId":"u-001","email":"alex@example.com"}
+```java
+// Option A — propagate (suits main methods and tests)
+public static void main(String[] args) throws Exception {
+    JsonTransformer transformer = new JsonTransformer(new JsonSchemaLoader());
+    String inputJson = "{\"user\": {\"id\": \"u-001\", \"email\": \"alex@example.com\"}}";
+    String outputJson = transformer.transformJson(inputJson, "default");
+    // → {"email":"alex@example.com","userId":"u-001"}
+}
+
+// Option B — catch explicitly
+try {
+    JsonTransformer transformer = new JsonTransformer(new JsonSchemaLoader());
+    String inputJson = "{\"user\": {\"id\": \"u-001\", \"email\": \"alex@example.com\"}}";
+    String outputJson = transformer.transformJson(inputJson, "default");
+} catch (URISyntaxException | IOException e) {
+    // config loading failed or input JSON is malformed
+}
 ```
 
 ---
@@ -168,6 +186,8 @@ String outputJson = transformer.transformJson(inputJson, "default");
 
 The library JAR ships with **no bundled configs**. You supply the config files that
 describe your own field mappings. There are three ways to do this.
+
+> **Exception handling**: All `JsonSchemaLoader` constructors declare `throws URISyntaxException, IOException`. Wrap instantiation in a try-catch or add the exceptions to your method signature (see the [Error handling](#error-handling) section).
 
 ### Option 1 — Default classpath convention (recommended)
 
@@ -601,6 +621,7 @@ config/
 ### Java usage
 
 ```java
+// JsonSchemaLoader throws URISyntaxException, IOException — propagate or catch
 JsonTransformer transformer = new JsonTransformer(new JsonSchemaLoader());
 
 // Route each event to its config type
@@ -623,9 +644,12 @@ try {
     String output = transformer.transformJson(inputJson, "default");
 } catch (MissingFieldsException e) {
     System.err.println("Missing mandatory fields: " + e.getFields());
-    // e.getFields() returns List<String> of missing field names
+    // e.getFields()     → formatted String,  e.g. "[ eventId, sessionId ]"
+    // e.getFieldList()  → List<String> of individual field names for programmatic use
 }
 ```
+
+> **Note:** All fields are evaluated before the exception is thrown. A single call reports every missing mandatory field at once — not just the first one encountered.
 
 ### `IOException`
 
@@ -754,6 +778,15 @@ public String transformSafely(String inputJson, String configType) {
 1. Validate input JSON using a JSON validator
 2. Check for unescaped control characters (library allows them, but verify)
 3. Ensure proper encoding (UTF-8)
+
+### Verbose DEBUG logging from JSONPath
+
+**Problem**: `com.jayway.jsonpath.internal.path.CompiledPath` emits a DEBUG line for every path evaluation, flooding application logs.
+
+**Solution**: Suppress it in your `logback.xml` (or equivalent):
+```xml
+<logger name="com.jayway.jsonpath" level="WARN"/>
+```
 
 ---
 

@@ -1,7 +1,7 @@
 package org.json2jsontransformer.transformations;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.Data;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.json2jsontransformer.JsonTransformer;
 import org.json2jsontransformer.config.FallbackConfig;
@@ -53,7 +53,7 @@ import java.util.stream.Stream;
  * <p>Transformation classes referenced in configs are instantiated once and cached for reuse.
  */
 @Slf4j
-@Data
+@Getter
 public class JsonSchemaLoader implements Serializable {
 
     public static final String DEFAULT_CONFIG_PATH = "config/";

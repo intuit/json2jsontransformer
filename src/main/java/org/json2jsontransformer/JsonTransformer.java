@@ -3,7 +3,7 @@ package org.json2jsontransformer;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.json.JsonReadFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.Data;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.json2jsontransformer.config.FallbackConfig;
 import org.json2jsontransformer.config.JsonTransformerConfig;
@@ -27,6 +27,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -55,7 +56,7 @@ import static org.json2jsontransformer.utils.ProcessorUtils.convertStringToBoole
  * {@code is_mandatory: true} in the config cannot be resolved.
  */
 @Slf4j
-@Data
+@Getter
 public class JsonTransformer implements Serializable {
 
     private ObjectMapper mapper;
@@ -90,7 +91,7 @@ public class JsonTransformer implements Serializable {
         }
 
         DocumentContext inputContext = JsonPath.parse(inputJson);
-        Map<String, Object> resultMap = new HashMap<>();
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         List<String> missingMandatoryFields = new ArrayList<>();
 
         for (JsonTransformerConfig config : configs) {
@@ -271,7 +272,7 @@ public class JsonTransformer implements Serializable {
         // Zip per-index values into result objects
         int numResults = tempResults.values().stream().mapToInt(List::size).max().orElse(0);
         for (int i = 0; i < numResults; i++) {
-            Map<String, Object> resultObj = new HashMap<>();
+            Map<String, Object> resultObj = new LinkedHashMap<>();
             for (Map.Entry<String, List<Object>> entry : tempResults.entrySet()) {
                 if (i < entry.getValue().size()) {
                     populateNestedField(resultObj, entry.getKey(), entry.getValue().get(i));
@@ -294,7 +295,7 @@ public class JsonTransformer implements Serializable {
     // ── Object schema ────────────────────────────────────────────────────────
 
     private Object handleObjectSchema(DocumentContext inputContext, TargetSchema targetSchema, String fieldName) {
-        Map<String, Object> objectResults = new HashMap<>();
+        Map<String, Object> objectResults = new LinkedHashMap<>();
 
         for (SchemaMapping mapping : targetSchema.getMappings()) {
             List<String> jsonPaths = mapping.getJsonPaths();
@@ -491,7 +492,7 @@ public class JsonTransformer implements Serializable {
         String[] keys = targetField.split("\\.");
         Map<String, Object> current = map;
         for (int i = 0; i < keys.length - 1; i++) {
-            current = (Map<String, Object>) current.computeIfAbsent(keys[i], k -> new HashMap<>());
+            current = (Map<String, Object>) current.computeIfAbsent(keys[i], k -> new LinkedHashMap<>());
         }
         String finalKey = keys[keys.length - 1];
         if (current.containsKey(finalKey)) {
