@@ -2,6 +2,7 @@ package org.json2jsontransformer.exceptions;
 
 import lombok.Getter;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -18,8 +19,16 @@ public class MissingFieldsException extends RuntimeException {
         this.fields = fields;
     }
 
-    /** Returns the missing field names as a formatted string, e.g. {@code "[ eventId, sessionId ]"}. */
+    /**
+     * Returns the missing field names as a formatted string, e.g. {@code "[ eventId, sessionId ]"}.
+     * For programmatic access to individual names use {@link #getFieldList()}.
+     */
     public String getFields() {
         return "[ " + String.join(", ", fields) + " ]";
+    }
+
+    /** Returns the missing field names as a {@code List<String>} for programmatic use. */
+    public List<String> getFieldList() {
+        return Collections.unmodifiableList(fields);
     }
 }

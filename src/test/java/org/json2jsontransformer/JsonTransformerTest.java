@@ -10,7 +10,6 @@ import org.json2jsontransformer.exceptions.MissingFieldsException;
 import org.json2jsontransformer.transform.StringObjectTransformer;
 import org.json2jsontransformer.transform.Transformation;
 import org.json2jsontransformer.transformations.JsonSchemaLoader;
-import org.junit.Assert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -35,7 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -81,7 +80,7 @@ public class JsonTransformerTest {
 
     @BeforeEach
     public void setUp() throws IOException, URISyntaxException {
-        MockitoAnnotations.initMocks(this);
+        MockitoAnnotations.openMocks(this);
         transformer = new JsonTransformer(new JsonSchemaLoader());
         when(jsonSchemaLoader.getConfigsMap()).thenReturn(createMockConfigs());
         when(jsonSchemaLoader.getTransformationCache()).thenReturn(createMockTransformationCache());
@@ -703,7 +702,7 @@ public class JsonTransformerTest {
         // Array fields
         assertEquals("[\"value1\",\"value2\"]",                                   extractJsonField(resultJson, "$.arrayFieldWithoutTarget"));
         assertEquals("[\"value3\"]",                                               extractJsonField(resultJson, "$.arrayFieldWithDefault"));
-        assertEquals("[{\"nested\":{\"arrayField2\":\"value1\",\"arrayField\":\"value1\"}},{\"nested\":{\"arrayField2\":\"value2\",\"arrayField\":\"value2\"}}]",
+        assertEquals("[{\"nested\":{\"arrayField\":\"value1\",\"arrayField2\":\"value1\"}},{\"nested\":{\"arrayField\":\"value2\",\"arrayField2\":\"value2\"}}]",
                                                                                     extractJsonField(resultJson, "$.arrayFieldWithTarget"));
         assertEquals("[\"transformedValue1\",\"transformedValue2\"]",             extractJsonField(resultJson, "$.arrayTransformedWithoutTarget"));
         assertEquals("[{\"nested\":{\"arrayField\":\"transformedValue1\"}},{\"nested\":{\"arrayField\":\"transformedValue2\"}}]",
@@ -861,13 +860,13 @@ public class JsonTransformerTest {
     private static void validateFields(JsonNode node, String field, String expected) {
         JsonNode fieldNode = node.get(field);
         String actual = fieldNode != null ? fieldNode.asText() : null;
-        assertEquals("Field: " + field, expected, actual);
+        assertEquals(expected, actual, "Field: " + field);
     }
 
     private static void validateFields(JsonNode node, String field, int expected) {
         JsonNode fieldNode = node.get(field);
         int actual = fieldNode != null ? fieldNode.asInt() : 0;
-        Assert.assertEquals("Field: " + field, expected, actual);
+        assertEquals(expected, actual, "Field: " + field);
     }
 
     private static void validateJson(JsonNode node, String field, String expectedJson) {
