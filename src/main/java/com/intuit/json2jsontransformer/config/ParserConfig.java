@@ -1,4 +1,4 @@
-package org.json2jsontransformer.config;
+package com.intuit.json2jsontransformer.config;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -21,7 +21,7 @@ public class ParserConfig implements Serializable {
     private String fieldName;
 
     /**
-     * When {@code true}, a {@link org.json2jsontransformer.exceptions.MissingFieldsException}
+     * When {@code true}, a {@link com.intuit.json2jsontransformer.exceptions.MissingFieldsException}
      * is thrown if this field resolves to {@code null}.
      */
     @JsonProperty("is_mandatory")

@@ -1,4 +1,4 @@
-package org.json2jsontransformer.transform;
+package com.intuit.json2jsontransformer.transform;
 
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.PathNotFoundException;
@@ -23,7 +23,7 @@ import java.util.Map;
  *     "mappings": [
  *       {
  *         "json_paths": ["$.currencyCode"],
- *         "transformation_class": "org.json2jsontransformer.transform.UpperCaseTransformer"
+ *         "transformation_class": "com.intuit.json2jsontransformer.transform.UpperCaseTransformer"
  *       }
  *     ]
  *   }

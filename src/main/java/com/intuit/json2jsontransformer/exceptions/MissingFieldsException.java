@@ -1,4 +1,4 @@
-package org.json2jsontransformer.exceptions;
+package com.intuit.json2jsontransformer.exceptions;
 
 import lombok.Getter;
 

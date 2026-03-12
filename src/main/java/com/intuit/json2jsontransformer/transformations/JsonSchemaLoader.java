@@ -1,13 +1,13 @@
-package org.json2jsontransformer.transformations;
+package com.intuit.json2jsontransformer.transformations;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.json2jsontransformer.JsonTransformer;
-import org.json2jsontransformer.config.FallbackConfig;
-import org.json2jsontransformer.config.JsonTransformerConfig;
-import org.json2jsontransformer.config.SchemaMapping;
-import org.json2jsontransformer.transform.Transformation;
+import com.intuit.json2jsontransformer.JsonTransformer;
+import com.intuit.json2jsontransformer.config.FallbackConfig;
+import com.intuit.json2jsontransformer.config.JsonTransformerConfig;
+import com.intuit.json2jsontransformer.config.SchemaMapping;
+import com.intuit.json2jsontransformer.transform.Transformation;
 
 import java.io.IOException;
 import java.io.InputStream;

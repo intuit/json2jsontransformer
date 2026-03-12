@@ -1,15 +1,15 @@
-package org.json2jsontransformer;
+package com.intuit.json2jsontransformer;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
-import org.json2jsontransformer.config.JsonTransformerConfig;
-import org.json2jsontransformer.exceptions.MissingFieldsException;
-import org.json2jsontransformer.transform.StringObjectTransformer;
-import org.json2jsontransformer.transform.Transformation;
-import org.json2jsontransformer.transformations.JsonSchemaLoader;
+import com.intuit.json2jsontransformer.config.JsonTransformerConfig;
+import com.intuit.json2jsontransformer.exceptions.MissingFieldsException;
+import com.intuit.json2jsontransformer.transform.StringObjectTransformer;
+import com.intuit.json2jsontransformer.transform.Transformation;
+import com.intuit.json2jsontransformer.transformations.JsonSchemaLoader;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -903,8 +903,8 @@ public class JsonTransformerTest {
 
     private Map<String, Transformation> createMockTransformationCache() {
         Map<String, Transformation> cache = new HashMap<>();
-        cache.put("org.json2jsontransformer.transform.TransformationImpl",         transformation);
-        cache.put("org.json2jsontransformer.transform.FallbackTransformationImpl", transformation);
+        cache.put("com.intuit.json2jsontransformer.transform.TransformationImpl",         transformation);
+        cache.put("com.intuit.json2jsontransformer.transform.FallbackTransformationImpl", transformation);
         return cache;
     }
 }

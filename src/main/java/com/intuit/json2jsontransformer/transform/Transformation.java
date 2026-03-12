@@ -1,4 +1,4 @@
-package org.json2jsontransformer.transform;
+package com.intuit.json2jsontransformer.transform;
 
 import com.jayway.jsonpath.DocumentContext;
 

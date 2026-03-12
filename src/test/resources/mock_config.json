@@ -63,7 +63,7 @@
           "mappings": [
             {
               "json_paths": ["$.arrayKey"],
-              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl"
+              "transformation_class": "com.intuit.json2jsontransformer.transform.TransformationImpl"
             }
           ]
         }
@@ -77,7 +77,7 @@
             {
               "target_field": "nested.arrayField",
               "json_paths": ["$.arrayKey"],
-              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl"
+              "transformation_class": "com.intuit.json2jsontransformer.transform.TransformationImpl"
             }
           ]
         }
@@ -125,11 +125,11 @@
           "mappings": [
             {
               "json_paths": ["$.arrayKey2"],
-              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl",
+              "transformation_class": "com.intuit.json2jsontransformer.transform.TransformationImpl",
               "fallbacks": [
                 {
                   "json_paths": ["$.arrayFallback"],
-                  "transformation_class": "org.json2jsontransformer.transform.FallbackTransformationImpl"
+                  "transformation_class": "com.intuit.json2jsontransformer.transform.FallbackTransformationImpl"
                 }
               ]
             }
@@ -145,11 +145,11 @@
             {
               "target_field": "nested.arrayField",
               "json_paths": ["$.arrayKey2"],
-              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl",
+              "transformation_class": "com.intuit.json2jsontransformer.transform.TransformationImpl",
               "fallbacks": [
                 {
                   "json_paths": ["$.arrayFallback"],
-                  "transformation_class": "org.json2jsontransformer.transform.FallbackTransformationImpl"
+                  "transformation_class": "com.intuit.json2jsontransformer.transform.FallbackTransformationImpl"
                 }
               ]
             }
@@ -176,7 +176,7 @@
           "mappings": [
             {
               "json_paths": ["$.stringKey"],
-              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl"
+              "transformation_class": "com.intuit.json2jsontransformer.transform.TransformationImpl"
             }
           ]
         }
@@ -231,11 +231,11 @@
           "mappings": [
             {
               "json_paths": ["$.stringKey2"],
-              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl",
+              "transformation_class": "com.intuit.json2jsontransformer.transform.TransformationImpl",
               "fallbacks": [
                 {
                   "json_paths": ["$.stringFallback"],
-                  "transformation_class": "org.json2jsontransformer.transform.FallbackTransformationImpl"
+                  "transformation_class": "com.intuit.json2jsontransformer.transform.FallbackTransformationImpl"
                 }
               ]
             }
@@ -278,7 +278,7 @@
             {
               "target_field": "nested.objectField",
               "json_paths": ["$.objectKey.key"],
-              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl"
+              "transformation_class": "com.intuit.json2jsontransformer.transform.TransformationImpl"
             }
           ]
         }
@@ -319,11 +319,11 @@
             {
               "target_field": "nested.objectField",
               "json_paths": ["$.objectKey2"],
-              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl",
+              "transformation_class": "com.intuit.json2jsontransformer.transform.TransformationImpl",
               "fallbacks": [
                 {
                   "json_paths": ["$.objectFallback"],
-                  "transformation_class": "org.json2jsontransformer.transform.FallbackTransformationImpl"
+                  "transformation_class": "com.intuit.json2jsontransformer.transform.FallbackTransformationImpl"
                 }
               ]
             }

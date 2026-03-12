@@ -67,7 +67,7 @@ Add the following dependency to your `pom.xml`:
 
 ```xml
 <dependency>
-    <groupId>org.json2jsontransformer</groupId>
+    <groupId>com.intuit.json2jsontransformer</groupId>
     <artifactId>json2jsontransformer</artifactId>
     <version>1.0.0</version>
 </dependency>
@@ -81,7 +81,7 @@ Add the following to your `build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'org.json2jsontransformer:json2jsontransformer:1.0.0'
+    implementation 'com.intuit.json2jsontransformer:json2jsontransformer:1.0.0'
 }
 ```
 
@@ -89,7 +89,7 @@ Or for Kotlin DSL (`build.gradle.kts`):
 
 ```kotlin
 dependencies {
-    implementation("org.json2jsontransformer:json2jsontransformer:1.0.0")
+    implementation("com.intuit.json2jsontransformer:json2jsontransformer:1.0.0")
 }
 ```
 
@@ -447,7 +447,7 @@ Reference a custom transformer class by its fully-qualified name in `transformat
     "mappings": [
       {
         "json_paths": ["$.currencyCode"],
-        "transformation_class": "org.json2jsontransformer.transform.UpperCaseTransformer"
+        "transformation_class": "com.intuit.json2jsontransformer.transform.UpperCaseTransformer"
       }
     ]
   }
@@ -497,7 +497,7 @@ package com.example.transform;
 
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.PathNotFoundException;
-import org.json2jsontransformer.transform.Transformation;
+import com.intuit.json2jsontransformer.transform.Transformation;
 
 import java.util.List;
 import java.util.Map;
@@ -597,7 +597,7 @@ config/
     { "field_name": "eventType",  "is_mandatory": true,  "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.event"] }] } },
     { "field_name": "customerId", "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.payload.customerId"] }] } },
     { "field_name": "amount",     "is_mandatory": false, "target_schema": { "type": "integer", "mappings": [{ "json_paths": ["$.payload.amount"] }] } },
-    { "field_name": "currency",   "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.payload.currencyCode"], "transformation_class": "org.json2jsontransformer.transform.UpperCaseTransformer" }] } },
+    { "field_name": "currency",   "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.payload.currencyCode"], "transformation_class": "com.intuit.json2jsontransformer.transform.UpperCaseTransformer" }] } },
     { "field_name": "orderId",    "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.payload.meta.orderId"] }] } }
   ]
 }
@@ -612,7 +612,7 @@ config/
     { "field_name": "eventType",  "is_mandatory": true,  "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.eventType"] }] } },
     { "field_name": "customerId", "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.data.buyer.id"] }] } },
     { "field_name": "amount",     "is_mandatory": false, "target_schema": { "type": "integer", "mappings": [{ "json_paths": ["$.data.total.value"] }] } },
-    { "field_name": "currency",   "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.data.total.currency"], "transformation_class": "org.json2jsontransformer.transform.UpperCaseTransformer" }] } },
+    { "field_name": "currency",   "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.data.total.currency"], "transformation_class": "com.intuit.json2jsontransformer.transform.UpperCaseTransformer" }] } },
     { "field_name": "orderId",    "is_mandatory": false, "target_schema": { "type": "string",  "mappings": [{ "json_paths": ["$.data.externalRef"] }] } }
   ]
 }
