@@ -1,0 +1,10 @@
+{
+  "eventId": "evt-sugg-002",
+  "sessionId": "sess-sugg-002",
+  "role": "assistant",
+  "suggestions": [
+    {"label": "Feature A overview", "value": "feature-a-overview", "type": "suggestion"},
+    {"label": "Feature B guide", "value": "feature-b-guide", "type": "suggestion"},
+    {"label": "Advanced settings", "value": null, "type": "suggestion"}
+  ]
+}

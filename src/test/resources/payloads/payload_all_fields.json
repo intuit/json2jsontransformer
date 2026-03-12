@@ -1,0 +1,38 @@
+{
+  "eventId": "evt-001",
+  "sessionId": "sess-abc-123",
+  "userId": "usr-xyz-456",
+  "traceId": "trace-111",
+  "conversationId": "conv-999",
+  "role": "assistant",
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "messageType": "chat",
+  "processingMode": "async",
+  "title": "hello world",
+  "routeId": "route-001",
+  "routeVersion": "1",
+  "optionId": "option-001",
+  "optionVersion": "v2",
+  "isPreAuth": false,
+  "statusCode": 200,
+  "items": [
+    {"id": "item-1", "type": "text", "value": "First message"},
+    {"id": "item-2", "type": "text", "value": "Second message"}
+  ],
+  "suggestions": [
+    {"label": "Option A", "value": "val-a", "type": "suggestion"},
+    {"label": "Option B", "value": "val-b", "type": "suggestion"}
+  ],
+  "sources": [
+    {"label": "Docs", "value": "https://example.com/docs", "type": "external-link"},
+    {"label": "Guide", "value": "https://example.com/guide", "type": "external-link"}
+  ],
+  "buttons": [
+    {"label": "Go Home", "type": "navigate", "value": "/home"},
+    {"label": "Contact Us", "type": "action", "value": "contact"}
+  ],
+  "feedback": {
+    "label": "Was this helpful?",
+    "showFeedback": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "eventId": "evt-btn-001",
+  "sessionId": "sess-btn-001",
+  "role": "assistant",
+  "buttons": [
+    {"label": "Go Home", "type": "navigate", "value": "/home"},
+    {"label": "Contact Us", "type": "action", "value": "contact"},
+    {"label": "View Dashboard", "type": "navigate", "value": "/dashboard"}
+  ]
+}

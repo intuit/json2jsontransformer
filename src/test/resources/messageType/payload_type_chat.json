@@ -1,0 +1,6 @@
+{
+  "eventId": "evt-type-002",
+  "sessionId": "sess-type-002",
+  "role": "assistant",
+  "messageType": "chat"
+}

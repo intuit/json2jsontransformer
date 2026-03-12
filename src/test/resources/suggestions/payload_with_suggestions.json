@@ -1,0 +1,10 @@
+{
+  "eventId": "evt-sugg-001",
+  "sessionId": "sess-sugg-001",
+  "role": "assistant",
+  "suggestions": [
+    {"label": "How do I get started?", "value": "how-to-start", "type": "suggestion"},
+    {"label": "View documentation", "value": "view-docs", "type": "suggestion"},
+    {"label": "Contact support", "value": "contact-support", "type": "suggestion"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "eventId": "evt-002",
+  "sessionId": "sess-def-456",
+  "role": "user",
+  "timestamp": "2024-01-15T11:00:00.000Z",
+  "messageType": "text",
+  "items": [
+    {"id": "item-1", "type": "text", "value": "User message text"}
+  ]
+}

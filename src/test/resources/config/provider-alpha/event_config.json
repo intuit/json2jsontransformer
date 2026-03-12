@@ -1,0 +1,89 @@
+{
+  "parser_configs": [
+    {
+      "field_name": "eventId",
+      "is_mandatory": true,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.id"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "eventType",
+      "is_mandatory": true,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.event"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "customerId",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.payload.customerId"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "amount",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "integer",
+        "mappings": [
+          {
+            "json_paths": ["$.payload.amount"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "currency",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.payload.currencyCode"],
+            "transformation_class": "org.json2jsontransformer.transform.UpperCaseTransformer"
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "orderId",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.payload.meta.orderId"]
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "description",
+      "is_mandatory": false,
+      "target_schema": {
+        "type": "string",
+        "mappings": [
+          {
+            "json_paths": ["$.payload.description"]
+          }
+        ]
+      }
+    }
+  ]
+}

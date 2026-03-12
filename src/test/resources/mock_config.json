@@ -1,0 +1,390 @@
+[
+  {
+    "parser_configs": [
+      {
+        "field_name": "arrayFieldWithoutTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "json_paths": ["$.arrayKey"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayFieldWithoutTargetAndMandatory",
+        "is_mandatory": true,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "json_paths": ["$.arrayKey34"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayFieldWithDefault",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "default_value": "value3",
+          "mappings": [
+            {
+              "json_paths": ["$.arrayKey5"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayFieldWithTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "target_field": "nested.arrayField",
+              "json_paths": ["$.arrayKey"]
+            },
+            {
+              "target_field": "nested.arrayField2",
+              "json_paths": ["$.arrayKey"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayTransformedWithoutTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "json_paths": ["$.arrayKey"],
+              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl"
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayTransformedWithTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "target_field": "nested.arrayField",
+              "json_paths": ["$.arrayKey"],
+              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl"
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayFallbackWithoutTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "json_paths": ["$.arrayKey345"],
+              "fallbacks": [
+                {
+                  "json_paths": ["$.arrayFallback"]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayFallbackWithTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "target_field": "nested.arrayField",
+              "json_paths": ["$.arrayKey234"],
+              "fallbacks": [
+                {
+                  "json_paths": ["$.arrayFallback"]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayFallbackTransformedWithoutTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "json_paths": ["$.arrayKey2"],
+              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl",
+              "fallbacks": [
+                {
+                  "json_paths": ["$.arrayFallback"],
+                  "transformation_class": "org.json2jsontransformer.transform.FallbackTransformationImpl"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayFallbackTransformedWithTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "target_field": "nested.arrayField",
+              "json_paths": ["$.arrayKey2"],
+              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl",
+              "fallbacks": [
+                {
+                  "json_paths": ["$.arrayFallback"],
+                  "transformation_class": "org.json2jsontransformer.transform.FallbackTransformationImpl"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "stringFieldWithoutTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "string",
+          "mappings": [
+            {
+              "json_paths": ["$.stringKey"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "stringTransformedWithoutTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "string",
+          "mappings": [
+            {
+              "json_paths": ["$.stringKey"],
+              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl"
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "stringFallbackWithoutTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "string",
+          "mappings": [
+            {
+              "json_paths": ["$.stringKey2"],
+              "fallbacks": [
+                {
+                  "json_paths": ["$.stringFallback"]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "stringMandatory",
+        "is_mandatory": true,
+        "target_schema": {
+          "type": "string",
+          "mappings": [
+            {
+              "json_paths": ["$.stringKey678"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "stringWithDefaultValue",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "string",
+          "default_value": "stringwithdefault",
+          "mappings": [
+            {
+              "json_paths": ["$.stringKey256"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "stringFallbackTransformedWithoutTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "string",
+          "mappings": [
+            {
+              "json_paths": ["$.stringKey2"],
+              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl",
+              "fallbacks": [
+                {
+                  "json_paths": ["$.stringFallback"],
+                  "transformation_class": "org.json2jsontransformer.transform.FallbackTransformationImpl"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "objectFieldWithTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "object",
+          "mappings": [
+            {
+              "target_field": "nested.objectField",
+              "json_paths": ["$.objectKey.key"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "objectFieldWithDefault",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "object",
+          "default_value": "{\"nested\":{\"objectField\":\"objectFieldWithDefault567\"}}",
+          "mappings": [
+            {
+              "target_field": "nested.objectField345",
+              "json_paths": ["$.objectKey.key567"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "objectTransformedWithTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "object",
+          "mappings": [
+            {
+              "target_field": "nested.objectField",
+              "json_paths": ["$.objectKey.key"],
+              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl"
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "objectFallbackWithTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "object",
+          "mappings": [
+            {
+              "target_field": "nested.objectField",
+              "json_paths": ["$.objectKey.key2"],
+              "fallbacks": [
+                {
+                  "json_paths": ["$.objectFallback.key"]
+                }
+              ]
+            },
+            {
+              "target_field": "nested.objectField2",
+              "json_paths": ["$.objectKey.key2"],
+              "fallbacks": [
+                {
+                  "json_paths": ["$.objectFallback.key", "$.objectKey.key"]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "objectFallbackTransformedWithTarget",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "object",
+          "mappings": [
+            {
+              "target_field": "nested.objectField",
+              "json_paths": ["$.objectKey2"],
+              "transformation_class": "org.json2jsontransformer.transform.TransformationImpl",
+              "fallbacks": [
+                {
+                  "json_paths": ["$.objectFallback"],
+                  "transformation_class": "org.json2jsontransformer.transform.FallbackTransformationImpl"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "objectFieldWithoutTargetAndMandatory",
+        "is_mandatory": true,
+        "target_schema": {
+          "type": "object",
+          "mappings": [
+            {
+              "target_field": "nested.objectField234",
+              "json_paths": ["$.objectKey34"]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "stringWithSeparator",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "string",
+          "mappings": [
+            {
+              "json_paths": ["$.firstName", "$.lastName"],
+              "sys_args": { "separator": "," }
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "arrayFallbackMultiPath",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "array",
+          "mappings": [
+            {
+              "json_paths": ["$.missingPrimary"],
+              "fallbacks": [
+                {
+                  "json_paths": ["$.missingFallback1", "$.fallbackData"]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "field_name": "integerFromLong",
+        "is_mandatory": false,
+        "target_schema": {
+          "type": "integer",
+          "mappings": [
+            {
+              "json_paths": ["$.bigNumber"]
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

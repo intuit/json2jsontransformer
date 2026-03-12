@@ -1,0 +1,13 @@
+{
+  "id": "txn-alpha-999",
+  "event": "transaction.completed",
+  "payload": {
+    "customerId": "cust-alpha-111",
+    "amount": 4999,
+    "currencyCode": "usd",
+    "description": "Annual subscription renewal",
+    "meta": {
+      "orderId": "order-alpha-777"
+    }
+  }
+}
