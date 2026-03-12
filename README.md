@@ -67,7 +67,7 @@ Add the following dependency to your `pom.xml`:
 
 ```xml
 <dependency>
-    <groupId>org.json2jsontransformer</groupId>
+    <groupId>com.intuit.json2jsontransformer</groupId>
     <artifactId>json2jsontransformer</artifactId>
     <version>1.0.0</version>
 </dependency>
@@ -81,7 +81,7 @@ Add the following to your `build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'org.json2jsontransformer:json2jsontransformer:1.0.0'
+    implementation 'com.intuit.json2jsontransformer:json2jsontransformer:1.0.0'
 }
 ```
 
@@ -89,7 +89,7 @@ Or for Kotlin DSL (`build.gradle.kts`):
 
 ```kotlin
 dependencies {
-    implementation("org.json2jsontransformer:json2jsontransformer:1.0.0")
+    implementation("com.intuit.json2jsontransformer:json2jsontransformer:1.0.0")
 }
 ```
 
