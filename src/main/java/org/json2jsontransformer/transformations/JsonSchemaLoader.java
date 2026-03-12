@@ -12,6 +12,7 @@ import org.json2jsontransformer.transform.Transformation;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serializable;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -69,8 +70,11 @@ public class JsonSchemaLoader implements Serializable {
      *
      * <p>Place your configs under {@code src/main/resources/config/<configType>/} and they
      * will be picked up automatically.
+     *
+     * @throws IllegalStateException if the classpath path is syntactically invalid
+     * @throws UncheckedIOException  if config files cannot be read
      */
-    public JsonSchemaLoader() throws URISyntaxException, IOException {
+    public JsonSchemaLoader() {
         this(DEFAULT_CONFIG_PATH);
     }
 
@@ -83,12 +87,22 @@ public class JsonSchemaLoader implements Serializable {
      * }</pre>
      *
      * @param classpathBasePath path relative to the classpath root, ending with {@code /}
+     * @throws IllegalStateException if the classpath path is syntactically invalid
+     * @throws UncheckedIOException  if config files cannot be read
      */
-    public JsonSchemaLoader(String classpathBasePath) throws URISyntaxException, IOException {
+    public JsonSchemaLoader(String classpathBasePath) {
         this.mapper = new ObjectMapper();
         this.configsMap = new HashMap<>();
         this.transformationCache = new HashMap<>();
-        loadJsonSchemasFromClasspath(classpathBasePath);
+        try {
+            loadJsonSchemasFromClasspath(classpathBasePath);
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException(
+                    "Invalid classpath path '" + classpathBasePath + "': " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new UncheckedIOException(
+                    "Failed to load configs from classpath path: " + classpathBasePath, e);
+        }
         cacheTransformations();
     }
 
@@ -103,12 +117,19 @@ public class JsonSchemaLoader implements Serializable {
      * }</pre>
      *
      * @param configDirectory directory whose immediate subdirectories are config types
+     * @throws IllegalArgumentException if the directory does not exist
+     * @throws UncheckedIOException     if config files cannot be read
      */
-    public JsonSchemaLoader(Path configDirectory) throws IOException {
+    public JsonSchemaLoader(Path configDirectory) {
         this.mapper = new ObjectMapper();
         this.configsMap = new HashMap<>();
         this.transformationCache = new HashMap<>();
-        loadJsonSchemasFromFileSystem(configDirectory);
+        try {
+            loadJsonSchemasFromFileSystem(configDirectory);
+        } catch (IOException e) {
+            throw new UncheckedIOException(
+                    "Failed to load configs from directory: " + configDirectory, e);
+        }
         cacheTransformations();
     }
 
