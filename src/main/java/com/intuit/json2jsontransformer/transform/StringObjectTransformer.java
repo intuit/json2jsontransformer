@@ -1,9 +1,9 @@
-package org.json2jsontransformer.transform;
+package com.intuit.json2jsontransformer.transform;
 
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.PathNotFoundException;
 import lombok.extern.slf4j.Slf4j;
-import org.json2jsontransformer.utils.ProcessorUtils;
+import com.intuit.json2jsontransformer.utils.ProcessorUtils;
 
 import java.io.Serializable;
 import java.util.List;
@@ -23,7 +23,7 @@ import java.util.Map;
  * <pre>
  * {
  *   "json_paths": ["$.payload.data"],
- *   "transformation_class": "org.json2jsontransformer.transform.StringObjectTransformer"
+ *   "transformation_class": "com.intuit.json2jsontransformer.transform.StringObjectTransformer"
  * }
  * </pre>
  */

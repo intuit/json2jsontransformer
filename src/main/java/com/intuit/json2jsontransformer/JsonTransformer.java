@@ -1,18 +1,18 @@
-package org.json2jsontransformer;
+package com.intuit.json2jsontransformer;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.json.JsonReadFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.json2jsontransformer.config.FallbackConfig;
-import org.json2jsontransformer.config.JsonTransformerConfig;
-import org.json2jsontransformer.config.ParserConfig;
-import org.json2jsontransformer.config.SchemaMapping;
-import org.json2jsontransformer.config.TargetSchema;
-import org.json2jsontransformer.exceptions.MissingFieldsException;
-import org.json2jsontransformer.transform.Transformation;
-import org.json2jsontransformer.transformations.JsonSchemaLoader;
+import com.intuit.json2jsontransformer.config.FallbackConfig;
+import com.intuit.json2jsontransformer.config.JsonTransformerConfig;
+import com.intuit.json2jsontransformer.config.ParserConfig;
+import com.intuit.json2jsontransformer.config.SchemaMapping;
+import com.intuit.json2jsontransformer.config.TargetSchema;
+import com.intuit.json2jsontransformer.exceptions.MissingFieldsException;
+import com.intuit.json2jsontransformer.transform.Transformation;
+import com.intuit.json2jsontransformer.transformations.JsonSchemaLoader;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.PathNotFoundException;
@@ -31,7 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.json2jsontransformer.utils.ProcessorUtils.convertStringToBoolean;
+import static com.intuit.json2jsontransformer.utils.ProcessorUtils.convertStringToBoolean;
 
 /**
  * Config-driven JSON-to-JSON transformer.

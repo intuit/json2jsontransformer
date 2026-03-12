@@ -1,4 +1,4 @@
-package org.json2jsontransformer.config;
+package com.intuit.json2jsontransformer.config;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -30,7 +30,7 @@ public class SchemaMapping implements Serializable {
     @JsonProperty("json_paths")
     private List<String> jsonPaths;
 
-    /** Fully-qualified class name of a {@link org.json2jsontransformer.transform.Transformation} implementation. */
+    /** Fully-qualified class name of a {@link com.intuit.json2jsontransformer.transform.Transformation} implementation. */
     @JsonProperty("transformation_class")
     private String transformationClass;
 

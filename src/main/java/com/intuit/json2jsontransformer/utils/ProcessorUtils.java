@@ -1,4 +1,4 @@
-package org.json2jsontransformer.utils;
+package com.intuit.json2jsontransformer.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

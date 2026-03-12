@@ -1,4 +1,4 @@
-package org.json2jsontransformer.config;
+package com.intuit.json2jsontransformer.config;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
