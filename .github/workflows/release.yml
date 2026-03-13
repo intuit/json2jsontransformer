@@ -1,10 +1,13 @@
-name: Release — GitHub Release
+name: Release — GitHub Release + Maven Central
 
 # Trigger: push a version tag
 #   git tag v1.0.0 && git push origin v1.0.0
 #
-# No secrets required. Builds the JARs and attaches them to a GitHub Release.
-# Maven Central publishing will be added in a future workflow once credentials are available.
+# Required repository secrets:
+#   OSSRH_USERNAME      — Sonatype Central Portal token username
+#   OSSRH_PASSWORD      — Sonatype Central Portal token password
+#   GPG_PRIVATE_KEY     — gpg --export-secret-keys --armor <key-id>
+#   GPG_PASSPHRASE      — passphrase for the GPG key above
 
 on:
   push:
@@ -51,8 +54,15 @@ jobs:
             -DnewVersion=${{ steps.version.outputs.version }} \
             -DgenerateBackupPoms=false
 
-      - name: Build and test
-        run: mvn --batch-mode clean verify
+      - name: Import GPG key
+        run: echo "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --batch --import
+
+      - name: Build, sign and publish to Maven Central
+        run: mvn --batch-mode clean deploy -Prelease --settings .github/settings.xml
+        env:
+          OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
+          OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
