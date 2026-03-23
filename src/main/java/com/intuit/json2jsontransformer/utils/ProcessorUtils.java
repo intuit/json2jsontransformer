@@ -8,7 +8,7 @@ import org.apache.commons.lang3.BooleanUtils;
 @Slf4j
 public class ProcessorUtils {
 
-    public static final ObjectMapper objectMapper = new ObjectMapper();
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 
     private ProcessorUtils() {}
 
