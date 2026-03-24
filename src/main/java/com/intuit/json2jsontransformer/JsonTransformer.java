@@ -20,7 +20,6 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
-import java.io.Serializable;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -57,7 +56,7 @@ import static com.intuit.json2jsontransformer.utils.ProcessorUtils.convertString
  */
 @Slf4j
 @Getter
-public class JsonTransformer implements Serializable {
+public class JsonTransformer {
 
     private ObjectMapper mapper;
     private Map<String, List<JsonTransformerConfig>> configsMap;
@@ -187,7 +186,11 @@ public class JsonTransformer implements Serializable {
                     if (readValue instanceof Integer) {
                         return readValue;
                     } else if (readValue instanceof Long) {
-                        return ((Long) readValue).intValue();
+                        long longVal = (Long) readValue;
+                        if (longVal < Integer.MIN_VALUE || longVal > Integer.MAX_VALUE) {
+                            log.warn("Long value {} overflows int range for field='{}'; value will be clamped", longVal, fieldName);
+                        }
+                        return (int) longVal;
                     } else if (readValue instanceof String) {
                         return Integer.parseInt((String) readValue);
                     }
