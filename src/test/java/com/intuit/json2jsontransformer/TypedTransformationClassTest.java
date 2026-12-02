@@ -188,10 +188,10 @@ public class TypedTransformationClassTest {
     void classReturningNull_omitsField_notReadingThePathInstead() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("n", false, "integer", mapping("$.v", CLASS_NAME), null) + ","
-                + field("b", false, "boolean", mapping("$.v", CLASS_NAME), null)
+                + field("b", false, "boolean", mapping("$.flag", CLASS_NAME), null)
                 + "]}";
-        // The path holds usable values; a class that says "no value" must still win.
-        JsonNode out = run(config, (ctx, paths, args) -> null, "{\"v\":\"5\"}");
+        // The paths hold usable values; a class that says "no value" must still win.
+        JsonNode out = run(config, (ctx, paths, args) -> null, "{\"v\":\"5\",\"flag\":\"true\"}");
         assertFalse(out.has("n"), "class said null, so the plain path value must not leak: " + out);
         assertFalse(out.has("b"));
     }
@@ -200,9 +200,22 @@ public class TypedTransformationClassTest {
     void classReturningNull_withDefaultValue_usesDefault() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("n", false, "integer", mapping("$.v", CLASS_NAME), "7") + ","
-                + field("b", false, "boolean", mapping("$.v", CLASS_NAME), "true")
+                + field("b", false, "boolean", mapping("$.flag", CLASS_NAME), "true")
                 + "]}";
-        JsonNode out = run(config, (ctx, paths, args) -> null, "{\"v\":\"5\"}");
+        JsonNode out = run(config, (ctx, paths, args) -> null, "{\"v\":\"5\",\"flag\":\"false\"}");
+        assertEquals(7, out.get("n").intValue());
+        assertTrue(out.get("b").booleanValue(), "default_value true expected, not the path value false");
+    }
+
+    @Test
+    void classReturningUnusableValue_withDefaultValue_usesDefault() throws Exception {
+        // Junk from a class is "no value": default_value applies (for boolean this is deliberately
+        // not the plain-read quirk where a junk String returns null and skips default_value).
+        String config = "{\"parser_configs\":["
+                + field("n", false, "integer", mapping("$.v", CLASS_NAME), "7") + ","
+                + field("b", false, "boolean", mapping("$.flag", CLASS_NAME), "true")
+                + "]}";
+        JsonNode out = run(config, (ctx, paths, args) -> "abc", "{\"v\":\"5\",\"flag\":\"false\"}");
         assertEquals(7, out.get("n").intValue());
         assertTrue(out.get("b").booleanValue());
     }
@@ -225,13 +238,13 @@ public class TypedTransformationClassTest {
     void classThrowing_omitsField_andDoesNotAbortOtherFields() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("n", false, "integer", mapping("$.v", CLASS_NAME), null) + ","
-                + field("b", false, "boolean", mapping("$.v", CLASS_NAME), null) + ","
+                + field("b", false, "boolean", mapping("$.flag", CLASS_NAME), null) + ","
                 + field("after", false, "string", mapping("$.s", null), null)
                 + "]}";
         Transformation boom = (ctx, paths, args) -> {
             throw new IllegalStateException("boom");
         };
-        JsonNode out = run(config, boom, "{\"v\":\"5\",\"s\":\"still here\"}");
+        JsonNode out = run(config, boom, "{\"v\":\"5\",\"flag\":\"true\",\"s\":\"still here\"}");
         assertFalse(out.has("n"));
         assertFalse(out.has("b"));
         assertEquals("still here", out.get("after").asText(), "a throwing class must not abort the rest of the config");
