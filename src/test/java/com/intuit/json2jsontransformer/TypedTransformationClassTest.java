@@ -95,8 +95,10 @@ public class TypedTransformationClassTest {
                 Arguments.of("{\"v\":\"false\"}", Boolean.FALSE),
                 Arguments.of("{\"v\":true}", Boolean.TRUE),
                 Arguments.of("{\"v\":false}", Boolean.FALSE),
-                Arguments.of("{\"v\":\"TRUE\"}", null),     // matching is case-sensitive today: omitted
-                Arguments.of("{\"v\":\"False\"}", null),
+                Arguments.of("{\"v\":\"TRUE\"}", Boolean.TRUE),   // case-insensitive
+                Arguments.of("{\"v\":\"False\"}", Boolean.FALSE),
+                Arguments.of("{\"v\":\"tRuE\"}", Boolean.TRUE),
+                Arguments.of("{\"v\":\" true\"}", null),         // whitespace is still not trimmed
                 Arguments.of("{\"v\":\"abc\"}", null),      // junk omitted
                 Arguments.of("{\"v\":1}", null),            // numbers are not read as boolean
                 Arguments.of("{}", null)                    // missing path omitted
@@ -126,6 +128,20 @@ public class TypedTransformationClassTest {
         JsonNode out = run(config, null, "{}");
         assertEquals(7, out.get("n").intValue());
         assertTrue(out.get("b").booleanValue());
+    }
+
+    @Test
+    void noClass_booleanDefaultValueIsCaseInsensitive() throws Exception {
+        String config = "{\"parser_configs\":["
+                + field("t", false, "boolean", mapping("$.missing", null), "TRUE") + ","
+                + field("f", false, "boolean", mapping("$.missing", null), "False")
+                + "]}";
+        JsonNode out = run(config, null, "{}");
+        assertTrue(out.has("t") && out.has("f"), "expected both defaults but got " + out);
+        assertTrue(out.get("t").isBoolean());
+        assertTrue(out.get("t").booleanValue());
+        assertTrue(out.get("f").isBoolean());
+        assertFalse(out.get("f").booleanValue());
     }
 
     // ── 3. Class result of another type is coerced like a plain path read (decision 1) ────────
@@ -162,6 +178,8 @@ public class TypedTransformationClassTest {
                 Arguments.of(Boolean.FALSE, Boolean.FALSE),
                 Arguments.of("true", Boolean.TRUE),     // String coerced
                 Arguments.of("false", Boolean.FALSE),
+                Arguments.of("TRUE", Boolean.TRUE),     // case-insensitive
+                Arguments.of("False", Boolean.FALSE),
                 Arguments.of("abc", null),              // junk omitted
                 Arguments.of(1, null),                  // number omitted, same as a plain read
                 Arguments.of(new ArrayList<>(), null)
