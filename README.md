@@ -360,7 +360,7 @@ Builds a nested object. Each mapping contributes a field to the result object vi
 
 #### `boolean`
 
-Reads `true` / `false` (as boolean or string). If the mapping sets `transformation_class`, the class is called instead and its result is written (see [Typed results from custom transformers](#typed-results-from-custom-transformers)).
+Reads `true` / `false` (as boolean or string; the strings are case-insensitive, so `"TRUE"` and `"False"` work). If the mapping sets `transformation_class`, the class is called instead and its result is written (see [Typed results from custom transformers](#typed-results-from-custom-transformers)).
 
 ```json
 {
@@ -490,7 +490,7 @@ A class returning `Integer` `2026` produces `"year": 2026` (not `"2026"`); one r
 | `Integer`, `Long` | written (a `Long` outside the `int` range wraps, as for a plain path read) | omitted |
 | numeric `String` such as `"2026"` | parsed and written | omitted |
 | `Boolean` | omitted | written |
-| `"true"` / `"false"` | omitted | written as a boolean |
+| `"true"` / `"false"` in any casing | omitted | written as a boolean |
 | `null`, any other type or value, or an exception | no value (WARN logged) | no value (WARN logged) |
 
 "No value" means the next mapping of the same field is tried, then `default_value`, and a field
@@ -498,7 +498,9 @@ that is still empty is omitted (a mandatory field is then reported in `MissingFi
 The first mapping that produces a value wins. A mapping with a class never falls back to reading
 its own path.
 
-> **Upgrading to 1.1.0:** before 1.1.0, `transformation_class` on an `integer` or `boolean` mapping
+> **Upgrading to 1.1.0:** boolean strings are now matched case-insensitively. Before, `"TRUE"` or `"False"` (from a path, a class, or `default_value`) was dropped; now it becomes `true` / `false`. Surrounding whitespace is still not trimmed.
+>
+> Also in 1.1.0: before 1.1.0, `transformation_class` on an `integer` or `boolean` mapping
 > was ignored and the path was read directly. If an existing config sets a class there, the class
 > now runs and its result replaces the path value. Configs without a class on these mappings are
 > unchanged. `fallbacks` on `integer` and `boolean` mappings are still not evaluated.
