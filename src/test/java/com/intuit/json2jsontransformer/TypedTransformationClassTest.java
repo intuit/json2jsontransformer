@@ -400,6 +400,15 @@ public class TypedTransformationClassTest {
         }
     }
 
+    @Test
+    public void testLongOutsideIntRange_wrapsForPlainReadAndClassResult() throws Exception {
+        // Existing behaviour (the warning says "clamped", the value actually wraps); pinned, not endorsed.
+        int wrapped = (int) 3_000_000_000L;
+        assertEquals(wrapped, run(oneField("n", false, "integer", mapping("$.v", null), null), null, "{\"v\":3000000000}").get("n").intValue());
+        assertEquals(wrapped, run(oneField("n", false, "integer", mapping("$.v", CLASS_NAME), null),
+                (ctx, paths, args) -> 3_000_000_000L, "{\"v\":1}").get("n").intValue());
+    }
+
     // ── 10. End to end: real JsonSchemaLoader, real classes, raw output text ───────────────────
 
     public static class YearTransformer implements Transformation {
