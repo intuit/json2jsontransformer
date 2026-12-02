@@ -1,0 +1,363 @@
+package com.intuit.json2jsontransformer;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intuit.json2jsontransformer.config.JsonTransformerConfig;
+import com.intuit.json2jsontransformer.exceptions.MissingFieldsException;
+import com.intuit.json2jsontransformer.transform.Transformation;
+import com.intuit.json2jsontransformer.transformations.JsonSchemaLoader;
+import com.jayway.jsonpath.DocumentContext;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/**
+ * {@code integer} and {@code boolean} mappings must call {@code transformation_class}
+ * when it is set, and write the typed result. Configs without a class must behave as before.
+ *
+ * <p>Configs are built in code and the classes are stubs, so each test controls exactly what
+ * the "class" returns. The input payload always holds a value that differs from the class
+ * result, so a handler that ignores the class cannot pass by accident.
+ */
+public class TypedTransformationClassTest {
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final String CLASS_NAME = "test.StubTransformation";
+    private static final String FALLBACK_CLASS_NAME = "test.StubFallbackTransformation";
+
+    // ── 1. The acceptance-criteria test: real 2026 and true, not "2026" / "true" ──────────────
+
+    @Test
+    void classReturningIntegerAndBoolean_writesRealNumberAndBoolean() throws Exception {
+        String config = "{\"parser_configs\":["
+                + field("year", false, "integer", mapping("$.year", CLASS_NAME), null)
+                + ","
+                + field("flag", false, "boolean", mapping("$.flag", CLASS_NAME), null)
+                + "]}";
+        // Class answers by field: the payload holds 1999 / "false", the class says 2026 / true.
+        Transformation byPath = (ctx, paths, args) -> paths.contains("$.year") ? (Object) Integer.valueOf(2026) : Boolean.TRUE;
+
+        JsonNode out = run(config, byPath, "{\"year\":\"1999\",\"flag\":\"false\"}");
+
+        assertTrue(out.get("year").isInt(), "year must be a JSON number, was " + out.get("year"));
+        assertEquals(2026, out.get("year").intValue());
+        assertTrue(out.get("flag").isBoolean(), "flag must be a JSON boolean, was " + out.get("flag"));
+        assertTrue(out.get("flag").booleanValue());
+    }
+
+    // ── 2. Configs without a class behave as before (characterisation of current behaviour) ───
+
+    static Stream<Arguments> plainIntegerReads() {
+        return Stream.of(
+                Arguments.of("{\"v\":\"2026\"}", 2026),     // numeric string -> number
+                Arguments.of("{\"v\":2026}", 2026),         // Integer
+                Arguments.of("{\"v\":2000000000}", 2000000000), // fits in int
+                Arguments.of("{\"v\":\"abc\"}", null),      // junk omitted
+                Arguments.of("{\"v\":20.5}", null),         // Double is not read as integer
+                Arguments.of("{}", null)                    // missing path omitted
+        );
+    }
+
+    @ParameterizedTest(name = "no class, integer, input={0} -> {1}")
+    @MethodSource("plainIntegerReads")
+    void noClass_integer_behavesAsBefore(String input, Integer expected) throws Exception {
+        String config = oneField("n", false, "integer", mapping("$.v", null), null);
+        JsonNode out = run(config, null, input);
+        if (expected == null) {
+            assertFalse(out.has("n"), "expected omitted but got " + out);
+        } else {
+            assertTrue(out.has("n"), "expected field n but got " + out);
+            assertTrue(out.get("n").isInt());
+            assertEquals(expected.intValue(), out.get("n").intValue());
+        }
+    }
+
+    static Stream<Arguments> plainBooleanReads() {
+        return Stream.of(
+                Arguments.of("{\"v\":\"true\"}", Boolean.TRUE),
+                Arguments.of("{\"v\":\"false\"}", Boolean.FALSE),
+                Arguments.of("{\"v\":true}", Boolean.TRUE),
+                Arguments.of("{\"v\":false}", Boolean.FALSE),
+                Arguments.of("{\"v\":\"TRUE\"}", null),     // matching is case-sensitive today: omitted
+                Arguments.of("{\"v\":\"False\"}", null),
+                Arguments.of("{\"v\":\"abc\"}", null),      // junk omitted
+                Arguments.of("{\"v\":1}", null),            // numbers are not read as boolean
+                Arguments.of("{}", null)                    // missing path omitted
+        );
+    }
+
+    @ParameterizedTest(name = "no class, boolean, input={0} -> {1}")
+    @MethodSource("plainBooleanReads")
+    void noClass_boolean_behavesAsBefore(String input, Boolean expected) throws Exception {
+        String config = oneField("b", false, "boolean", mapping("$.v", null), null);
+        JsonNode out = run(config, null, input);
+        if (expected == null) {
+            assertFalse(out.has("b"), "expected omitted but got " + out);
+        } else {
+            assertTrue(out.has("b"), "expected field b but got " + out);
+            assertTrue(out.get("b").isBoolean());
+            assertEquals(expected.booleanValue(), out.get("b").booleanValue());
+        }
+    }
+
+    @Test
+    void noClass_defaultValueStillApplies() throws Exception {
+        String config = "{\"parser_configs\":["
+                + field("n", false, "integer", mapping("$.missing", null), "7") + ","
+                + field("b", false, "boolean", mapping("$.missing", null), "true")
+                + "]}";
+        JsonNode out = run(config, null, "{}");
+        assertEquals(7, out.get("n").intValue());
+        assertTrue(out.get("b").booleanValue());
+    }
+
+    // ── 3. Class result of another type is coerced like a plain path read (decision 1) ────────
+
+    static Stream<Arguments> integerClassResults() {
+        return Stream.of(
+                Arguments.of(2026, 2026),
+                Arguments.of(2026L, 2026),          // Long -> int
+                Arguments.of("2026", 2026),         // numeric String -> int
+                Arguments.of("abc", null),          // junk omitted
+                Arguments.of(20.5d, null),          // Double omitted, same as a plain read
+                Arguments.of(Boolean.TRUE, null),
+                Arguments.of(new HashMap<>(), null)
+        );
+    }
+
+    @ParameterizedTest(name = "integer, class returns {0} -> {1}")
+    @MethodSource("integerClassResults")
+    void integer_classResultIsCoercedLikePlainRead(Object classResult, Integer expected) throws Exception {
+        String config = oneField("n", false, "integer", mapping("$.v", CLASS_NAME), null);
+        JsonNode out = run(config, (ctx, paths, args) -> classResult, "{\"v\":1999}");
+        if (expected == null) {
+            assertFalse(out.has("n"), "expected omitted but got " + out);
+        } else {
+            assertTrue(out.has("n"), "expected field n but got " + out);
+            assertTrue(out.get("n").isInt());
+            assertEquals(expected.intValue(), out.get("n").intValue());
+        }
+    }
+
+    static Stream<Arguments> booleanClassResults() {
+        return Stream.of(
+                Arguments.of(Boolean.TRUE, Boolean.TRUE),
+                Arguments.of(Boolean.FALSE, Boolean.FALSE),
+                Arguments.of("true", Boolean.TRUE),     // String coerced
+                Arguments.of("false", Boolean.FALSE),
+                Arguments.of("abc", null),              // junk omitted
+                Arguments.of(1, null),                  // number omitted, same as a plain read
+                Arguments.of(new ArrayList<>(), null)
+        );
+    }
+
+    @ParameterizedTest(name = "boolean, class returns {0} -> {1}")
+    @MethodSource("booleanClassResults")
+    void boolean_classResultIsCoercedLikePlainRead(Object classResult, Boolean expected) throws Exception {
+        String config = oneField("b", false, "boolean", mapping("$.v", CLASS_NAME), null);
+        JsonNode out = run(config, (ctx, paths, args) -> classResult, "{\"v\":\"no\"}");
+        if (expected == null) {
+            assertFalse(out.has("b"), "expected omitted but got " + out);
+        } else {
+            assertTrue(out.has("b"), "expected field b but got " + out);
+            assertTrue(out.get("b").isBoolean());
+            assertEquals(expected.booleanValue(), out.get("b").booleanValue());
+        }
+    }
+
+    // ── 4. Class returns null (decision 2) ─────────────────────────────────────────────────────
+
+    @Test
+    void classReturningNull_omitsField_notReadingThePathInstead() throws Exception {
+        String config = "{\"parser_configs\":["
+                + field("n", false, "integer", mapping("$.v", CLASS_NAME), null) + ","
+                + field("b", false, "boolean", mapping("$.v", CLASS_NAME), null)
+                + "]}";
+        // The path holds usable values; a class that says "no value" must still win.
+        JsonNode out = run(config, (ctx, paths, args) -> null, "{\"v\":\"5\"}");
+        assertFalse(out.has("n"), "class said null, so the plain path value must not leak: " + out);
+        assertFalse(out.has("b"));
+    }
+
+    @Test
+    void classReturningNull_withDefaultValue_usesDefault() throws Exception {
+        String config = "{\"parser_configs\":["
+                + field("n", false, "integer", mapping("$.v", CLASS_NAME), "7") + ","
+                + field("b", false, "boolean", mapping("$.v", CLASS_NAME), "true")
+                + "]}";
+        JsonNode out = run(config, (ctx, paths, args) -> null, "{\"v\":\"5\"}");
+        assertEquals(7, out.get("n").intValue());
+        assertTrue(out.get("b").booleanValue());
+    }
+
+    @Test
+    void classReturningNull_mandatoryField_isReportedMissing() throws Exception {
+        String config = "{\"parser_configs\":["
+                + field("n", true, "integer", mapping("$.v", CLASS_NAME), null) + ","
+                + field("b", true, "boolean", mapping("$.v", CLASS_NAME), null)
+                + "]}";
+        MissingFieldsException ex = assertThrows(MissingFieldsException.class,
+                () -> run(config, (ctx, paths, args) -> null, "{\"v\":\"5\"}"));
+        assertTrue(ex.getFields().contains("n"));
+        assertTrue(ex.getFields().contains("b"));
+    }
+
+    // ── 5. Class throws (log and omit, like the string/array/object handlers) ──────────────────
+
+    @Test
+    void classThrowing_omitsField_andDoesNotAbortOtherFields() throws Exception {
+        String config = "{\"parser_configs\":["
+                + field("n", false, "integer", mapping("$.v", CLASS_NAME), null) + ","
+                + field("b", false, "boolean", mapping("$.v", CLASS_NAME), null) + ","
+                + field("after", false, "string", mapping("$.s", null), null)
+                + "]}";
+        Transformation boom = (ctx, paths, args) -> {
+            throw new IllegalStateException("boom");
+        };
+        JsonNode out = run(config, boom, "{\"v\":\"5\",\"s\":\"still here\"}");
+        assertFalse(out.has("n"));
+        assertFalse(out.has("b"));
+        assertEquals("still here", out.get("after").asText(), "a throwing class must not abort the rest of the config");
+    }
+
+    @Test
+    void classThrowing_mandatoryField_isReportedMissing() {
+        String config = oneField("n", true, "integer", mapping("$.v", CLASS_NAME), null);
+        Transformation boom = (ctx, paths, args) -> {
+            throw new IllegalStateException("boom");
+        };
+        MissingFieldsException ex = assertThrows(MissingFieldsException.class, () -> run(config, boom, "{\"v\":1}"));
+        assertTrue(ex.getFields().contains("n"));
+    }
+
+    @Test
+    void classNotInCache_isTreatedLikeAFailingClass() throws Exception {
+        // transformationCache has no entry for the class: must not NPE out of transformJson.
+        String config = oneField("n", false, "integer", mapping("$.v", "test.DoesNotExist"), null);
+        JsonNode out = run(config, (ctx, paths, args) -> 1, "{\"v\":5}");
+        assertFalse(out.has("n"));
+    }
+
+    // ── 6. json_paths and sys_args are passed through to the class (decision 4a) ───────────────
+
+    @Test
+    void jsonPathsAndSysArgsArePassedToTheClass() throws Exception {
+        String config = oneField("n", false, "integer",
+                "{\"json_paths\":[\"$.a\",\"$.b\"],\"transformation_class\":\"" + CLASS_NAME + "\","
+                        + "\"sys_args\":{\"mode\":\"year\"}}", null);
+        List<List<String>> seenPaths = new ArrayList<>();
+        List<Map<String, Object>> seenArgs = new ArrayList<>();
+        Transformation spy = (ctx, paths, args) -> {
+            seenPaths.add(paths);
+            seenArgs.add(args);
+            return 42;
+        };
+        JsonNode out = run(config, spy, "{\"a\":1,\"b\":2}");
+        assertTrue(out.has("n"), "expected field n but got " + out);
+        assertEquals(42, out.get("n").intValue());
+        assertEquals(1, seenPaths.size());
+        assertEquals(List.of("$.a", "$.b"), seenPaths.get(0));
+        assertEquals("year", seenArgs.get(0).get("mode"));
+    }
+
+    // ── 7. Several mappings: first one that yields a value wins (decision 4b) ──────────────────
+
+    @Test
+    void severalMappings_firstMappingWithAValueWins() throws Exception {
+        String config = oneField("n", false, "integer",
+                mapping("$.first", CLASS_NAME) + "," + mapping("$.second", CLASS_NAME) + "," + mapping("$.third", CLASS_NAME),
+                null);
+        Transformation byPath = (ctx, paths, args) -> {
+            switch (paths.get(0)) {
+                case "$.first": return null;       // no value -> next mapping
+                case "$.second": return 2;         // wins
+                default: return 3;                 // must never be reached
+            }
+        };
+        JsonNode out = run(config, byPath, "{}");
+        assertTrue(out.has("n"), "expected field n but got " + out);
+        assertEquals(2, out.get("n").intValue());
+    }
+
+    @Test
+    void classMappingAndPlainMappingMixed_classNullFallsThroughToNextMapping() throws Exception {
+        String config = oneField("n", false, "integer",
+                mapping("$.v", CLASS_NAME) + "," + mapping("$.plain", null), null);
+        JsonNode out = run(config, (ctx, paths, args) -> null, "{\"v\":1,\"plain\":\"9\"}");
+        assertTrue(out.has("n"), "expected field n but got " + out);
+        assertEquals(9, out.get("n").intValue());
+    }
+
+    // ── 8. Fallbacks (decision 3: fallbacks on integer/boolean stay out of scope) ──────────────
+
+    @Test
+    void classWithFallbacks_classResultIsUsed_andFallbackIsNotCalled() throws Exception {
+        String config = oneField("n", false, "integer",
+                "{\"json_paths\":[\"$.v\"],\"transformation_class\":\"" + CLASS_NAME + "\","
+                        + "\"fallbacks\":[{\"json_paths\":[\"$.v\"],\"transformation_class\":\"" + FALLBACK_CLASS_NAME + "\"}]}",
+                null);
+        AtomicInteger fallbackCalls = new AtomicInteger();
+        Transformation primary = (ctx, paths, args) -> 2026;
+        Transformation fallback = (ctx, paths, args) -> {
+            fallbackCalls.incrementAndGet();
+            return 1;
+        };
+        JsonNode out = runWithCache(config, Map.of(CLASS_NAME, primary, FALLBACK_CLASS_NAME, fallback), "{\"v\":1999}");
+        assertTrue(out.has("n"), "expected field n but got " + out);
+        assertEquals(2026, out.get("n").intValue());
+        assertEquals(0, fallbackCalls.get());
+    }
+
+    // ── Helpers ────────────────────────────────────────────────────────────────────────────────
+
+    private static String mapping(String path, String clazz) {
+        return "{\"json_paths\":[\"" + path + "\"]"
+                + (clazz != null ? ",\"transformation_class\":\"" + clazz + "\"" : "") + "}";
+    }
+
+    private static String field(String name, boolean mandatory, String type, String mappings, String defaultValue) {
+        return "{\"field_name\":\"" + name + "\",\"is_mandatory\":" + mandatory
+                + ",\"target_schema\":{\"type\":\"" + type + "\""
+                + (defaultValue != null ? ",\"default_value\":\"" + defaultValue + "\"" : "")
+                + ",\"mappings\":[" + mappings + "]}}";
+    }
+
+    private static String oneField(String name, boolean mandatory, String type, String mappings, String defaultValue) {
+        return "{\"parser_configs\":[" + field(name, mandatory, type, mappings, defaultValue) + "]}";
+    }
+
+    private static JsonNode run(String configJson, Transformation stub, String input) throws IOException {
+        Map<String, Transformation> cache = new HashMap<>();
+        if (stub != null) {
+            cache.put(CLASS_NAME, stub);
+        }
+        return runWithCache(configJson, cache, input);
+    }
+
+    private static JsonNode runWithCache(String configJson, Map<String, Transformation> cache, String input) throws IOException {
+        JsonTransformerConfig config = MAPPER.readValue(configJson, JsonTransformerConfig.class);
+        JsonSchemaLoader loader = mock(JsonSchemaLoader.class);
+        when(loader.getConfigsMap()).thenReturn(Map.of("t", List.of(config)));
+        when(loader.getTransformationCache()).thenReturn(cache);
+        JsonNode out = MAPPER.readTree(new JsonTransformer(loader).transformJson(input, "t"));
+        assertNotNull(out);
+        return out;
+    }
+}
