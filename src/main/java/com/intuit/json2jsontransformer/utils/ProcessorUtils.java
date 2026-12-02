@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Locale;
+
 @Slf4j
 public class ProcessorUtils {
 
@@ -16,13 +18,15 @@ public class ProcessorUtils {
      * Returns {@code null} for any other value (including {@code null} input). Whitespace is not trimmed.
      */
     public static Boolean convertStringToBoolean(String input) {
-        if ("true".equalsIgnoreCase(input)) {
-            return Boolean.TRUE;
+        if (input == null) {
+            return null;
         }
-        if ("false".equalsIgnoreCase(input)) {
-            return Boolean.FALSE;
+        // Lower-casing (not equalsIgnoreCase) so non-ASCII look-alikes such as "falſe" do not match.
+        switch (input.toLowerCase(Locale.ROOT)) {
+            case "true":  return Boolean.TRUE;
+            case "false": return Boolean.FALSE;
+            default:      return null;
         }
-        return null;
     }
 
     /**
