@@ -8,11 +8,16 @@ import com.intuit.json2jsontransformer.transform.Transformation;
 import com.intuit.json2jsontransformer.transformations.JsonSchemaLoader;
 import com.jayway.jsonpath.DocumentContext;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,7 +50,7 @@ public class TypedTransformationClassTest {
     // ── 1. The acceptance-criteria test: real 2026 and true, not "2026" / "true" ──────────────
 
     @Test
-    void classReturningIntegerAndBoolean_writesRealNumberAndBoolean() throws Exception {
+    public void testClassReturningIntegerAndBoolean_writesRealNumberAndBoolean() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("year", false, "integer", mapping("$.year", CLASS_NAME), null)
                 + ","
@@ -77,7 +82,7 @@ public class TypedTransformationClassTest {
 
     @ParameterizedTest(name = "no class, integer, input={0} -> {1}")
     @MethodSource("plainIntegerReads")
-    void noClass_integer_behavesAsBefore(String input, Integer expected) throws Exception {
+    public void testNoClass_integer_behavesAsBefore(String input, Integer expected) throws Exception {
         String config = oneField("n", false, "integer", mapping("$.v", null), null);
         JsonNode out = run(config, null, input);
         if (expected == null) {
@@ -107,7 +112,7 @@ public class TypedTransformationClassTest {
 
     @ParameterizedTest(name = "no class, boolean, input={0} -> {1}")
     @MethodSource("plainBooleanReads")
-    void noClass_boolean_behavesAsBefore(String input, Boolean expected) throws Exception {
+    public void testNoClass_boolean_behavesAsBefore(String input, Boolean expected) throws Exception {
         String config = oneField("b", false, "boolean", mapping("$.v", null), null);
         JsonNode out = run(config, null, input);
         if (expected == null) {
@@ -120,7 +125,7 @@ public class TypedTransformationClassTest {
     }
 
     @Test
-    void noClass_defaultValueStillApplies() throws Exception {
+    public void testNoClass_defaultValueStillApplies() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("n", false, "integer", mapping("$.missing", null), "7") + ","
                 + field("b", false, "boolean", mapping("$.missing", null), "true")
@@ -131,7 +136,7 @@ public class TypedTransformationClassTest {
     }
 
     @Test
-    void noClass_booleanDefaultValueIsCaseInsensitive() throws Exception {
+    public void testNoClass_booleanDefaultValueIsCaseInsensitive() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("t", false, "boolean", mapping("$.missing", null), "TRUE") + ","
                 + field("f", false, "boolean", mapping("$.missing", null), "False")
@@ -160,7 +165,7 @@ public class TypedTransformationClassTest {
 
     @ParameterizedTest(name = "integer, class returns {0} -> {1}")
     @MethodSource("integerClassResults")
-    void integer_classResultIsCoercedLikePlainRead(Object classResult, Integer expected) throws Exception {
+    public void testInteger_classResultIsCoercedLikePlainRead(Object classResult, Integer expected) throws Exception {
         String config = oneField("n", false, "integer", mapping("$.v", CLASS_NAME), null);
         JsonNode out = run(config, (ctx, paths, args) -> classResult, "{\"v\":1999}");
         if (expected == null) {
@@ -188,7 +193,7 @@ public class TypedTransformationClassTest {
 
     @ParameterizedTest(name = "boolean, class returns {0} -> {1}")
     @MethodSource("booleanClassResults")
-    void boolean_classResultIsCoercedLikePlainRead(Object classResult, Boolean expected) throws Exception {
+    public void testBoolean_classResultIsCoercedLikePlainRead(Object classResult, Boolean expected) throws Exception {
         String config = oneField("b", false, "boolean", mapping("$.v", CLASS_NAME), null);
         JsonNode out = run(config, (ctx, paths, args) -> classResult, "{\"v\":\"no\"}");
         if (expected == null) {
@@ -203,7 +208,7 @@ public class TypedTransformationClassTest {
     // ── 4. Class returns null (decision 2) ─────────────────────────────────────────────────────
 
     @Test
-    void classReturningNull_omitsField_notReadingThePathInstead() throws Exception {
+    public void testClassReturningNull_omitsField_notReadingThePathInstead() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("n", false, "integer", mapping("$.v", CLASS_NAME), null) + ","
                 + field("b", false, "boolean", mapping("$.flag", CLASS_NAME), null)
@@ -215,7 +220,7 @@ public class TypedTransformationClassTest {
     }
 
     @Test
-    void classReturningNull_withDefaultValue_usesDefault() throws Exception {
+    public void testClassReturningNull_withDefaultValue_usesDefault() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("n", false, "integer", mapping("$.v", CLASS_NAME), "7") + ","
                 + field("b", false, "boolean", mapping("$.flag", CLASS_NAME), "true")
@@ -226,7 +231,7 @@ public class TypedTransformationClassTest {
     }
 
     @Test
-    void classReturningUnusableValue_withDefaultValue_usesDefault() throws Exception {
+    public void testClassReturningUnusableValue_withDefaultValue_usesDefault() throws Exception {
         // Junk from a class is "no value": default_value applies (for boolean this is deliberately
         // not the plain-read quirk where a junk String returns null and skips default_value).
         String config = "{\"parser_configs\":["
@@ -239,7 +244,7 @@ public class TypedTransformationClassTest {
     }
 
     @Test
-    void classReturningNull_mandatoryField_isReportedMissing() throws Exception {
+    public void testClassReturningNull_mandatoryField_isReportedMissing() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("n", true, "integer", mapping("$.v", CLASS_NAME), null) + ","
                 + field("b", true, "boolean", mapping("$.v", CLASS_NAME), null)
@@ -253,7 +258,7 @@ public class TypedTransformationClassTest {
     // ── 5. Class throws (log and omit, like the string/array/object handlers) ──────────────────
 
     @Test
-    void classThrowing_omitsField_andDoesNotAbortOtherFields() throws Exception {
+    public void testClassThrowing_omitsField_andDoesNotAbortOtherFields() throws Exception {
         String config = "{\"parser_configs\":["
                 + field("n", false, "integer", mapping("$.v", CLASS_NAME), null) + ","
                 + field("b", false, "boolean", mapping("$.flag", CLASS_NAME), null) + ","
@@ -269,7 +274,7 @@ public class TypedTransformationClassTest {
     }
 
     @Test
-    void classThrowing_mandatoryField_isReportedMissing() {
+    public void testClassThrowing_mandatoryField_isReportedMissing() {
         String config = oneField("n", true, "integer", mapping("$.v", CLASS_NAME), null);
         Transformation boom = (ctx, paths, args) -> {
             throw new IllegalStateException("boom");
@@ -279,7 +284,7 @@ public class TypedTransformationClassTest {
     }
 
     @Test
-    void classNotInCache_isTreatedLikeAFailingClass() throws Exception {
+    public void testClassNotInCache_isTreatedLikeAFailingClass() throws Exception {
         // transformationCache has no entry for the class: must not NPE out of transformJson.
         String config = oneField("n", false, "integer", mapping("$.v", "test.DoesNotExist"), null);
         JsonNode out = run(config, (ctx, paths, args) -> 1, "{\"v\":5}");
@@ -289,7 +294,7 @@ public class TypedTransformationClassTest {
     // ── 6. json_paths and sys_args are passed through to the class (decision 4a) ───────────────
 
     @Test
-    void jsonPathsAndSysArgsArePassedToTheClass() throws Exception {
+    public void testJsonPathsAndSysArgsArePassedToTheClass() throws Exception {
         String config = oneField("n", false, "integer",
                 "{\"json_paths\":[\"$.a\",\"$.b\"],\"transformation_class\":\"" + CLASS_NAME + "\","
                         + "\"sys_args\":{\"mode\":\"year\"}}", null);
@@ -311,7 +316,7 @@ public class TypedTransformationClassTest {
     // ── 7. Several mappings: first one that yields a value wins (decision 4b) ──────────────────
 
     @Test
-    void severalMappings_firstMappingWithAValueWins() throws Exception {
+    public void testSeveralMappings_firstMappingWithAValueWins() throws Exception {
         String config = oneField("n", false, "integer",
                 mapping("$.first", CLASS_NAME) + "," + mapping("$.second", CLASS_NAME) + "," + mapping("$.third", CLASS_NAME),
                 null);
@@ -328,7 +333,7 @@ public class TypedTransformationClassTest {
     }
 
     @Test
-    void classMappingAndPlainMappingMixed_classNullFallsThroughToNextMapping() throws Exception {
+    public void testClassMappingAndPlainMappingMixed_classNullFallsThroughToNextMapping() throws Exception {
         String config = oneField("n", false, "integer",
                 mapping("$.v", CLASS_NAME) + "," + mapping("$.plain", null), null);
         JsonNode out = run(config, (ctx, paths, args) -> null, "{\"v\":1,\"plain\":\"9\"}");
@@ -339,7 +344,7 @@ public class TypedTransformationClassTest {
     // ── 8. Fallbacks (decision 3: fallbacks on integer/boolean stay out of scope) ──────────────
 
     @Test
-    void classWithFallbacks_classResultIsUsed_andFallbackIsNotCalled() throws Exception {
+    public void testClassWithFallbacks_classResultIsUsed_andFallbackIsNotCalled() throws Exception {
         String config = oneField("n", false, "integer",
                 "{\"json_paths\":[\"$.v\"],\"transformation_class\":\"" + CLASS_NAME + "\","
                         + "\"fallbacks\":[{\"json_paths\":[\"$.v\"],\"transformation_class\":\"" + FALLBACK_CLASS_NAME + "\"}]}",
@@ -354,6 +359,84 @@ public class TypedTransformationClassTest {
         assertTrue(out.has("n"), "expected field n but got " + out);
         assertEquals(2026, out.get("n").intValue());
         assertEquals(0, fallbackCalls.get());
+    }
+
+    // ── 9. Differential: a class result behaves exactly like the same value read from a path ──
+
+    static Stream<Arguments> jsonLiteralAndJavaEquivalent() {
+        return Stream.of(
+                Arguments.of("1", 1),
+                Arguments.of("0", 0),
+                Arguments.of("-5", -5),
+                Arguments.of("2000000000", 2000000000),
+                Arguments.of("3000000000", 3000000000L),            // Long outside int range
+                Arguments.of("\"7\"", "7"),
+                Arguments.of("\"-7\"", "-7"),
+                Arguments.of("\"abc\"", "abc"),
+                Arguments.of("\"\"", ""),
+                Arguments.of("\" 7\"", " 7"),
+                Arguments.of("\"7.5\"", "7.5"),
+                Arguments.of("2.5", 2.5d),
+                Arguments.of("true", Boolean.TRUE),
+                Arguments.of("false", Boolean.FALSE),
+                Arguments.of("\"true\"", "true"),
+                Arguments.of("\"false\"", "false"),
+                Arguments.of("\"TRUE\"", "TRUE"),
+                Arguments.of("\"False\"", "False"),
+                Arguments.of("\"yes\"", "yes"),
+                Arguments.of("\" true\"", " true"),
+                Arguments.of("{}", new LinkedHashMap<>()),
+                Arguments.of("[1]", List.of(1)),
+                Arguments.of("null", null));
+    }
+
+    @ParameterizedTest(name = "{index}: path value {0}")
+    @MethodSource("jsonLiteralAndJavaEquivalent")
+    public void testClassResult_matchesPlainRead_forIntegerAndBoolean(String jsonLiteral, Object javaValue) throws Exception {
+        for (String type : new String[]{"integer", "boolean"}) {
+            String plain = run(oneField("f", false, type, mapping("$.v", null), null), null, "{\"v\":" + jsonLiteral + "}").toString();
+            String viaClass = run(oneField("f", false, type, mapping("$.v", CLASS_NAME), null), (ctx, paths, args) -> javaValue, "{\"v\":0}").toString();
+            assertEquals(plain, viaClass, type + " field, value " + jsonLiteral);
+        }
+    }
+
+    // ── 10. End to end: real JsonSchemaLoader, real classes, raw output text ───────────────────
+
+    public static class YearTransformer implements Transformation {
+        @Override
+        public Object transformWithPaths(DocumentContext context, List<String> jsonPaths, Map<String, Object> sysArgs) {
+            String date = context.read(jsonPaths.get(0));
+            return Integer.valueOf(date.substring(0, 4));
+        }
+    }
+
+    public static class IsRecentTransformer implements Transformation {
+        @Override
+        public Object transformWithPaths(DocumentContext context, List<String> jsonPaths, Map<String, Object> sysArgs) {
+            String date = context.read(jsonPaths.get(0));
+            return Boolean.valueOf(Integer.parseInt(date.substring(0, 4)) >= Integer.parseInt((String) sysArgs.get("since")));
+        }
+    }
+
+    @Test
+    public void testEndToEnd_realLoaderAndClasses_writeNumberAndBooleanLiterals(@TempDir Path dir) throws Exception {
+        String prefix = TypedTransformationClassTest.class.getName();
+        String config = "{\"parser_configs\":["
+                + field("year", true, "integer", mapping("$.date", prefix + "$YearTransformer"), null) + ","
+                + field("recent", false, "boolean",
+                        "{\"json_paths\":[\"$.date\"],\"transformation_class\":\"" + prefix + "$IsRecentTransformer\",\"sys_args\":{\"since\":\"2020\"}}", null) + ","
+                + field("count", false, "integer", mapping("$.count", null), null) + ","
+                + field("name", false, "string", mapping("$.name", null), null)
+                + "]}";
+        Files.createDirectories(dir.resolve("e2e"));
+        Files.write(dir.resolve("e2e").resolve("config.json"), config.getBytes(StandardCharsets.UTF_8));
+
+        JsonTransformer transformer = new JsonTransformer(new JsonSchemaLoader(dir));
+        String out = transformer.transformJson("{\"date\":\"2026-12-02\",\"count\":\"5\",\"name\":\"x\"}", "e2e");
+
+        assertEquals("{\"year\":2026,\"recent\":true,\"count\":5,\"name\":\"x\"}", out);
+        assertEquals("{\"year\":1999,\"recent\":false,\"count\":5,\"name\":\"x\"}",
+                transformer.transformJson("{\"date\":\"1999-01-01\",\"count\":5,\"name\":\"x\"}", "e2e"));
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────────────────────

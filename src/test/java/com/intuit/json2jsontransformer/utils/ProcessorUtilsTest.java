@@ -8,17 +8,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** boolean strings match "true"/"false" in any casing and nothing else. */
-class ProcessorUtilsTest {
+public class ProcessorUtilsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"true", "TRUE", "True", "tRuE", "trUE"})
-    void trueInAnyCase(String input) {
+    public void testTrueInAnyCase(String input) {
         assertEquals(Boolean.TRUE, ProcessorUtils.convertStringToBoolean(input));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"false", "FALSE", "False", "fAlSe", "falSE"})
-    void falseInAnyCase(String input) {
+    public void testFalseInAnyCase(String input) {
         assertEquals(Boolean.FALSE, ProcessorUtils.convertStringToBoolean(input));
     }
 
@@ -27,12 +27,12 @@ class ProcessorUtilsTest {
             "1", "0", "null", "truefalse", "true,false",
             "falſe",          // Unicode long s must not pass for 's'
             "TRUE\u0000"})
-    void everythingElseIsNull(String input) {
+    public void testEverythingElseIsNull(String input) {
         assertNull(ProcessorUtils.convertStringToBoolean(input), "input=[" + input + "]");
     }
 
     @Test
-    void nullInputIsNull() {
+    public void testNullInputIsNull() {
         assertNull(ProcessorUtils.convertStringToBoolean(null));
     }
 }
