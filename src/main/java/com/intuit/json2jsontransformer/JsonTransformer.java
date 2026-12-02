@@ -198,11 +198,7 @@ public class JsonTransformer {
                     if (readValue instanceof Integer) {
                         return readValue;
                     } else if (readValue instanceof Long) {
-                        long longVal = (Long) readValue;
-                        if (longVal < Integer.MIN_VALUE || longVal > Integer.MAX_VALUE) {
-                            log.warn("Long value {} overflows int range for field='{}'; value will be clamped", longVal, fieldName);
-                        }
-                        return (int) longVal;
+                        return longToInt((Long) readValue, fieldName);
                     } else if (readValue instanceof String) {
                         return Integer.parseInt((String) readValue);
                     }
@@ -253,6 +249,13 @@ public class JsonTransformer {
         return result;
     }
 
+    private int longToInt(long longVal, String fieldName) {
+        if (longVal < Integer.MIN_VALUE || longVal > Integer.MAX_VALUE) {
+            log.warn("Long value {} overflows int range for field='{}'; value will be clamped", longVal, fieldName);
+        }
+        return (int) longVal;
+    }
+
     /**
      * Coerces a transformation result to an Integer using the same rules as a plain path read:
      * Integer and Long are accepted, numeric Strings are parsed, anything else yields {@code null}.
@@ -261,11 +264,7 @@ public class JsonTransformer {
         if (value instanceof Integer) {
             return (Integer) value;
         } else if (value instanceof Long) {
-            long longVal = (Long) value;
-            if (longVal < Integer.MIN_VALUE || longVal > Integer.MAX_VALUE) {
-                log.warn("Long value {} overflows int range for field='{}'; value will be clamped", longVal, fieldName);
-            }
-            return (int) longVal;
+            return longToInt((Long) value, fieldName);
         } else if (value instanceof String) {
             try {
                 return Integer.parseInt((String) value);
