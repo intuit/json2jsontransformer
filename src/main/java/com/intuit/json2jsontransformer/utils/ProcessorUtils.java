@@ -3,7 +3,6 @@ package com.intuit.json2jsontransformer.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.BooleanUtils;
 
 @Slf4j
 public class ProcessorUtils {
@@ -13,15 +12,17 @@ public class ProcessorUtils {
     private ProcessorUtils() {}
 
     /**
-     * Converts the string {@code "true"} / {@code "false"} to a {@link Boolean}.
-     * Returns {@code null} for any other value (including {@code null} input).
+     * Converts the string {@code "true"} / {@code "false"} (case-insensitive) to a {@link Boolean}.
+     * Returns {@code null} for any other value (including {@code null} input). Whitespace is not trimmed.
      */
     public static Boolean convertStringToBoolean(String input) {
-        try {
-            return BooleanUtils.toBoolean(input, "true", "false");
-        } catch (IllegalArgumentException e) {
-            return null;
+        if ("true".equalsIgnoreCase(input)) {
+            return Boolean.TRUE;
         }
+        if ("false".equalsIgnoreCase(input)) {
+            return Boolean.FALSE;
+        }
+        return null;
     }
 
     /**
