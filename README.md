@@ -491,7 +491,9 @@ A class returning `Integer` `2026` produces `"year": 2026` (not `"2026"`); one r
 | numeric `String` such as `"2026"` | parsed and written | omitted |
 | `Boolean` | omitted | written |
 | `"true"` / `"false"` in any casing | omitted | written as a boolean |
-| `null`, any other type or value, or an exception | no value (WARN logged) | no value (WARN logged) |
+| `null` | no value | no value |
+| any other type or value | no value (WARN logged) | no value (WARN logged) |
+| the class throws, or is not found | no value (WARN logged) | no value (WARN logged) |
 
 "No value" means the next mapping of the same field is tried, then `default_value`, and a field
 that is still empty is omitted (a mandatory field is then reported in `MissingFieldsException`).

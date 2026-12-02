@@ -26,7 +26,10 @@ public interface Transformation {
      * @param context   the full input document context to read from
      * @param jsonPaths the list of JSONPath expressions to evaluate
      * @param sysArgs   optional key/value arguments from the config's {@code sys_args} block
-     * @return the transformed result, or {@code null} if no value could be produced
+     * @return the transformed result, or {@code null} if no value could be produced. For {@code integer}
+     *         and {@code boolean} mappings return an {@code Integer}/{@code Long} or a {@code Boolean}
+     *         (numeric / {@code "true"}/{@code "false"} Strings are also accepted); anything else is
+     *         treated as no value
      */
     Object transformWithPaths(DocumentContext context, List<String> jsonPaths, Map<String, Object> sysArgs);
 }

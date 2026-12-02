@@ -182,9 +182,13 @@ public class JsonTransformer {
         for (SchemaMapping mapping : targetSchema.getMappings()) {
             if (mapping.getTransformationClass() != null) {
                 // The class owns this mapping: its typed result replaces the plain path read.
-                Integer typed = coerceToInteger(executeTransformation(inputContext, mapping, mapping.getJsonPaths()), fieldName);
+                Object classResult = executeTransformation(inputContext, mapping, mapping.getJsonPaths());
+                Integer typed = coerceToInteger(classResult, fieldName);
                 if (typed != null) {
                     return typed;
+                }
+                if (classResult != null) {
+                    log.warn("Transformation result cannot be used as integer; class='{}', field={}", mapping.getTransformationClass(), fieldName);
                 }
                 continue;
             }
@@ -221,9 +225,13 @@ public class JsonTransformer {
         for (SchemaMapping mapping : targetSchema.getMappings()) {
             if (mapping.getTransformationClass() != null) {
                 // The class owns this mapping: its typed result replaces the plain path read.
-                Boolean typed = coerceToBoolean(executeTransformation(inputContext, mapping, mapping.getJsonPaths()));
+                Object classResult = executeTransformation(inputContext, mapping, mapping.getJsonPaths());
+                Boolean typed = coerceToBoolean(classResult);
                 if (typed != null) {
                     return typed;
+                }
+                if (classResult != null) {
+                    log.warn("Transformation result cannot be used as boolean; class='{}', field={}", mapping.getTransformationClass(), fieldName);
                 }
                 continue;
             }
@@ -262,10 +270,8 @@ public class JsonTransformer {
             try {
                 return Integer.parseInt((String) value);
             } catch (NumberFormatException e) {
-                log.warn("Transformation result is not an integer; field={}", fieldName);
+                return null;
             }
-        } else if (value != null) {
-            log.warn("Transformation result type {} cannot be used as integer; field={}", value.getClass().getSimpleName(), fieldName);
         }
         return null;
     }
