@@ -44,8 +44,8 @@ import static org.mockito.Mockito.when;
 public class TypedTransformationClassTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
-    private static final String CLASS_NAME = "test.StubTransformation";
-    private static final String FALLBACK_CLASS_NAME = "test.StubFallbackTransformation";
+    static final String CLASS_NAME = "test.StubTransformation";
+    static final String FALLBACK_CLASS_NAME = "test.StubFallbackTransformation";
 
     // ── 1. The acceptance-criteria test: real 2026 and true, not "2026" / "true" ──────────────
 
@@ -441,23 +441,23 @@ public class TypedTransformationClassTest {
 
     // ── Helpers ────────────────────────────────────────────────────────────────────────────────
 
-    private static String mapping(String path, String clazz) {
+    static String mapping(String path, String clazz) {
         return "{\"json_paths\":[\"" + path + "\"]"
                 + (clazz != null ? ",\"transformation_class\":\"" + clazz + "\"" : "") + "}";
     }
 
-    private static String field(String name, boolean mandatory, String type, String mappings, String defaultValue) {
+    static String field(String name, boolean mandatory, String type, String mappings, String defaultValue) {
         return "{\"field_name\":\"" + name + "\",\"is_mandatory\":" + mandatory
                 + ",\"target_schema\":{\"type\":\"" + type + "\""
                 + (defaultValue != null ? ",\"default_value\":\"" + defaultValue + "\"" : "")
                 + ",\"mappings\":[" + mappings + "]}}";
     }
 
-    private static String oneField(String name, boolean mandatory, String type, String mappings, String defaultValue) {
+    static String oneField(String name, boolean mandatory, String type, String mappings, String defaultValue) {
         return "{\"parser_configs\":[" + field(name, mandatory, type, mappings, defaultValue) + "]}";
     }
 
-    private static JsonNode run(String configJson, Transformation stub, String input) throws IOException {
+    static JsonNode run(String configJson, Transformation stub, String input) throws IOException {
         Map<String, Transformation> cache = new HashMap<>();
         if (stub != null) {
             cache.put(CLASS_NAME, stub);
