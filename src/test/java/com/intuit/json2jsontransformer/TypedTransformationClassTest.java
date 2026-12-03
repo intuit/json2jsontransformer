@@ -361,6 +361,25 @@ public class TypedTransformationClassTest {
         assertEquals(0, fallbackCalls.get());
     }
 
+    @Test
+    public void testClassThatEditsTheInputAndReturnsAValue_valueIsWritten_andLaterMappingsSeeTheEdit() throws Exception {
+        String config = "{\"parser_configs\":["
+                + field("year", false, "integer", mapping("$.year", CLASS_NAME), null) + ","
+                + field("seen", false, "integer", mapping("$.injected", null), null) + ","
+                + field("flag", false, "boolean", mapping("$.flag", CLASS_NAME), null)
+                + "]}";
+        Transformation editsAndReturns = (ctx, paths, args) -> {
+            ctx.put("$", "injected", 41);
+            return paths.contains("$.year") ? (Object) Integer.valueOf(2026) : Boolean.TRUE;
+        };
+
+        JsonNode out = run(config, editsAndReturns, "{\"year\":1999,\"flag\":\"false\"}");
+
+        assertEquals(2026, out.get("year").intValue());
+        assertEquals(41, out.get("seen").intValue());
+        assertTrue(out.get("flag").booleanValue());
+    }
+
     // ── 9. Differential: a class result behaves exactly like the same value read from a path ──
 
     static Stream<Arguments> jsonLiteralAndJavaEquivalent() {
@@ -387,6 +406,14 @@ public class TypedTransformationClassTest {
                 Arguments.of("\" true\"", " true"),
                 Arguments.of("{}", new LinkedHashMap<>()),
                 Arguments.of("[1]", List.of(1)),
+                Arguments.of("2026", 2026),
+                Arguments.of("2026", 2026L),                        // Long in range
+                Arguments.of("\"2026\"", "2026"),
+                Arguments.of("2026.0", 2026.0d),
+                Arguments.of("\" 2026\"", " 2026"),
+                Arguments.of("\"tRuE\"", "tRuE"),
+                Arguments.of("\"true \"", "true "),
+                Arguments.of("\"falſe\"", "falſe"),                // look-alike character
                 Arguments.of("null", null));
     }
 
@@ -474,7 +501,7 @@ public class TypedTransformationClassTest {
         return runWithCache(configJson, cache, input);
     }
 
-    private static JsonNode runWithCache(String configJson, Map<String, Transformation> cache, String input) throws IOException {
+    static JsonNode runWithCache(String configJson, Map<String, Transformation> cache, String input) throws IOException {
         JsonTransformerConfig config = MAPPER.readValue(configJson, JsonTransformerConfig.class);
         JsonSchemaLoader loader = mock(JsonSchemaLoader.class);
         when(loader.getConfigsMap()).thenReturn(Map.of("t", List.of(config)));
