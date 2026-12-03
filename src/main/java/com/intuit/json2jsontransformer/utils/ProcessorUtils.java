@@ -3,6 +3,7 @@ package com.intuit.json2jsontransformer.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.BooleanUtils;
 
 import java.util.Locale;
 
@@ -18,14 +19,11 @@ public class ProcessorUtils {
      * Returns {@code null} for any other value (including {@code null} input). Whitespace is not trimmed.
      */
     public static Boolean convertStringToBoolean(String input) {
-        if (input == null) {
-            return null;
-        }
         // Lower-casing (not equalsIgnoreCase) so non-ASCII look-alikes such as "falſe" do not match.
-        switch (input.toLowerCase(Locale.ROOT)) {
-            case "true":  return Boolean.TRUE;
-            case "false": return Boolean.FALSE;
-            default:      return null;
+        try {
+            return BooleanUtils.toBoolean(input == null ? null : input.toLowerCase(Locale.ROOT), "true", "false");
+        } catch (IllegalArgumentException e) {
+            return null;
         }
     }
 
