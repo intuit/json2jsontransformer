@@ -120,4 +120,11 @@ public class TransformationLoggingTest {
         run(oneField("n", false, "integer", mapping("$.missing", null), null), null, "{}");
         assertEquals(1, warningsContaining("Path not found: $.missing; field=n"), warnings().toString());
     }
+
+    @Test
+    public void testPlainMissingOptionalPaths_logOneWarningPerPath() throws Exception {
+        run(oneField("n", false, "string", "{\"json_paths\":[\"$.a\",\"$.b\"]}", null), null, "{}");
+        assertEquals(1, warningsContaining("Path not found: '$.a'"), warnings().toString());
+        assertEquals(1, warningsContaining("Path not found: '$.b'"), warnings().toString());
+    }
 }
