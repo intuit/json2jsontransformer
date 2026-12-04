@@ -180,17 +180,25 @@ public class JsonTransformer {
                 ? Integer.parseInt(targetSchema.getDefaultValue()) : null;
 
         for (SchemaMapping mapping : targetSchema.getMappings()) {
+            if (mapping.getTransformationClass() != null) {
+                // The class owns this mapping: its typed result replaces the plain path read.
+                Object classResult = executeTransformation(inputContext, mapping, mapping.getJsonPaths());
+                Integer typed = coerceToInteger(classResult, fieldName);
+                if (typed != null) {
+                    return typed;
+                }
+                if (classResult != null) {
+                    log.warn("Transformation result cannot be used as integer; class='{}', field={}", mapping.getTransformationClass(), fieldName);
+                }
+                continue;
+            }
             for (String jsonPath : mapping.getJsonPaths()) {
                 try {
                     Object readValue = inputContext.read(jsonPath);
                     if (readValue instanceof Integer) {
                         return readValue;
                     } else if (readValue instanceof Long) {
-                        long longVal = (Long) readValue;
-                        if (longVal < Integer.MIN_VALUE || longVal > Integer.MAX_VALUE) {
-                            log.warn("Long value {} overflows int range for field='{}'; value will be clamped", longVal, fieldName);
-                        }
-                        return (int) longVal;
+                        return longToInt((Long) readValue, fieldName);
                     } else if (readValue instanceof String) {
                         return Integer.parseInt((String) readValue);
                     }
@@ -211,6 +219,18 @@ public class JsonTransformer {
     private Object handleBooleanSchema(DocumentContext inputContext, TargetSchema targetSchema, String fieldName) {
         Boolean result = convertStringToBoolean(targetSchema.getDefaultValue());
         for (SchemaMapping mapping : targetSchema.getMappings()) {
+            if (mapping.getTransformationClass() != null) {
+                // The class owns this mapping: its typed result replaces the plain path read.
+                Object classResult = executeTransformation(inputContext, mapping, mapping.getJsonPaths());
+                Boolean typed = coerceToBoolean(classResult);
+                if (typed != null) {
+                    return typed;
+                }
+                if (classResult != null) {
+                    log.warn("Transformation result cannot be used as boolean; class='{}', field={}", mapping.getTransformationClass(), fieldName);
+                }
+                continue;
+            }
             for (String jsonPath : mapping.getJsonPaths()) {
                 try {
                     Object readValue = inputContext.read(jsonPath);
@@ -227,6 +247,45 @@ public class JsonTransformer {
             }
         }
         return result;
+    }
+
+    private int longToInt(long longVal, String fieldName) {
+        if (longVal < Integer.MIN_VALUE || longVal > Integer.MAX_VALUE) {
+            log.warn("Long value {} overflows int range for field='{}'; value will be clamped", longVal, fieldName);
+        }
+        return (int) longVal;
+    }
+
+    /**
+     * Coerces a transformation result to an Integer using the same rules as a plain path read:
+     * Integer and Long are accepted, numeric Strings are parsed, anything else yields {@code null}.
+     */
+    private Integer coerceToInteger(Object value, String fieldName) {
+        if (value instanceof Integer) {
+            return (Integer) value;
+        } else if (value instanceof Long) {
+            return longToInt((Long) value, fieldName);
+        } else if (value instanceof String) {
+            try {
+                return Integer.parseInt((String) value);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Coerces a transformation result to a Boolean using the same rules as a plain path read:
+     * Boolean is accepted, the Strings "true"/"false" are converted, anything else yields {@code null}.
+     */
+    private Boolean coerceToBoolean(Object value) {
+        if (value instanceof Boolean) {
+            return (Boolean) value;
+        } else if (value instanceof String) {
+            return convertStringToBoolean((String) value);
+        }
+        return null;
     }
 
     // ── Array schema ─────────────────────────────────────────────────────────
