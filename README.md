@@ -32,6 +32,7 @@ No code changes are needed to add new field mappings — everything is driven by
   - [Fallbacks](#fallbacks)
   - [Default values](#default-values)
   - [Custom transformers](#custom-transformers)
+  - [Typed results from custom transformers](#typed-results-from-custom-transformers)
   - [Nested target fields](#nested-target-fields)
 - [Custom transformer guide](#custom-transformer-guide)
 - [Multi-config example: normalising two webhook formats](#multi-config-example-normalising-two-webhook-formats)
@@ -359,7 +360,7 @@ Builds a nested object. Each mapping contributes a field to the result object vi
 
 #### `boolean`
 
-Reads `true` / `false` (as boolean or string).
+Reads `true` / `false` (as boolean or string; the strings are case-insensitive, so `"TRUE"` and `"False"` work). If the mapping sets `transformation_class`, the class is called instead and its result is written (see [Typed results from custom transformers](#typed-results-from-custom-transformers)).
 
 ```json
 {
@@ -374,7 +375,7 @@ Reads `true` / `false` (as boolean or string).
 
 #### `integer`
 
-Reads an integer (also handles numeric strings like `"404"`).
+Reads an integer (also handles numeric strings like `"404"`). If the mapping sets `transformation_class`, the class is called instead and its result is written (see [Typed results from custom transformers](#typed-results-from-custom-transformers)).
 
 ```json
 {
@@ -462,6 +463,49 @@ Extra parameters can be passed via `sys_args`:
   "sys_args": { "separator": ", " }
 }
 ```
+
+### Typed results from custom transformers
+
+`integer` and `boolean` mappings call `transformation_class` when it is set, the same way the
+`string`, `array` and `object` mappings do. The class receives the mapping's `json_paths` and
+`sys_args`, and what it returns is written to the output as a real JSON number or boolean.
+
+```json
+{
+  "field_name": "year",
+  "target_schema": {
+    "type": "integer",
+    "mappings": [
+      { "json_paths": ["$.date"], "transformation_class": "com.example.transform.YearTransformer" }
+    ]
+  }
+}
+```
+
+A class returning `Integer` `2026` produces `"year": 2026` (not `"2026"`); one returning `Boolean`
+`true` for a `boolean` field produces `"flag": true`.
+
+| Class result | Integer field | Boolean field |
+|---|---|---|
+| `Integer`, `Long` | written (a `Long` outside the `int` range wraps, as for a plain path read) | omitted |
+| numeric `String` such as `"2026"` | parsed and written | omitted |
+| `Boolean` | omitted | written |
+| `"true"` / `"false"` in any casing | omitted | written as a boolean |
+| `null` | no value | no value |
+| any other type or value | no value (WARN logged) | no value (WARN logged) |
+| the class throws, or is not found | no value (WARN logged) | no value (WARN logged) |
+
+"No value" means the next mapping of the same field is tried, then `default_value`, and a field
+that is still empty is omitted (a mandatory field is then reported in `MissingFieldsException`).
+The first mapping that produces a value wins. A mapping with a class never falls back to reading
+its own path.
+
+> **Upgrading to 1.1.0:** boolean strings are now matched case-insensitively. Before, `"TRUE"` or `"False"` (from a path, a class, or `default_value`) was dropped; now it becomes `true` / `false`. Surrounding whitespace is still not trimmed.
+>
+> Also in 1.1.0: before 1.1.0, `transformation_class` on an `integer` or `boolean` mapping
+> was ignored and the path was read directly. If an existing config sets a class there, the class
+> now runs and its result replaces the path value. Configs without a class on these mappings are
+> unchanged. `fallbacks` on `integer` and `boolean` mappings are still not evaluated.
 
 ---
 

@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.BooleanUtils;
 
+import java.util.Locale;
+
 @Slf4j
 public class ProcessorUtils {
 
@@ -13,12 +15,13 @@ public class ProcessorUtils {
     private ProcessorUtils() {}
 
     /**
-     * Converts the string {@code "true"} / {@code "false"} to a {@link Boolean}.
-     * Returns {@code null} for any other value (including {@code null} input).
+     * Converts the string {@code "true"} / {@code "false"} (case-insensitive) to a {@link Boolean}.
+     * Returns {@code null} for any other value (including {@code null} input). Whitespace is not trimmed.
      */
     public static Boolean convertStringToBoolean(String input) {
+        // Lower-casing (not equalsIgnoreCase) so non-ASCII look-alikes such as "falſe" do not match.
         try {
-            return BooleanUtils.toBoolean(input, "true", "false");
+            return BooleanUtils.toBoolean(input == null ? null : input.toLowerCase(Locale.ROOT), "true", "false");
         } catch (IllegalArgumentException e) {
             return null;
         }
