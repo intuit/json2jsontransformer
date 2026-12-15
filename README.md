@@ -358,6 +358,27 @@ Builds a nested object. Each mapping contributes a field to the result object vi
 }
 ```
 
+To place an object from the input as is, with no nesting, set `merge_object: true` on the mapping. Its keys are merged into the field's object and `target_field` is not used:
+
+```json
+{
+  "field_name": "metadata",
+  "target_schema": {
+    "type": "object",
+    "mappings": [
+      { "json_paths": ["$.meta"], "merge_object": true },
+      { "target_field": "source", "json_paths": ["$.src"] }
+    ]
+  }
+}
+```
+
+Input `{"meta": {"a": 1}, "src": "web"}` gives `{"metadata": {"a": 1, "source": "web"}}`. Notes:
+- A value that is not an object (a string, a list) counts as no value, so `default_value` applies.
+- On a key clash the later mapping wins.
+- A `fallbacks` entry without a `transformation_class` joins its values into a string, so it cannot supply an object; use a fallback class that returns a Map.
+- Default is `false`; mappings without the flag behave as before.
+
 #### `boolean`
 
 Reads `true` / `false` (as boolean or string; the strings are case-insensitive, so `"TRUE"` and `"False"` work). If the mapping sets `transformation_class`, the class is called instead and its result is written (see [Typed results from custom transformers](#typed-results-from-custom-transformers)).
