@@ -311,14 +311,14 @@ public class JsonTransformer {
                 transformedValue = extracted.isEmpty() ? null : extracted.get(0);
             }
 
-            if (transformedValue != null) {
-                populateNestedField(objectResults, mapping.getTargetField(), transformedValue);
-            } else {
+            transformedValue = usableObjectValue(mapping, transformedValue, fieldName);
+            if (transformedValue == null) {
                 String type = mapping.getType() != null ? mapping.getType() : targetSchema.getType();
-                transformedValue = handleFallbacks(inputContext, mapping.getFallbacks(), fieldName, type);
-                if (transformedValue != null) {
-                    populateNestedField(objectResults, mapping.getTargetField(), transformedValue);
-                }
+                transformedValue = usableObjectValue(mapping,
+                        handleFallbacks(inputContext, mapping.getFallbacks(), fieldName, type), fieldName);
+            }
+            if (transformedValue != null) {
+                placeObjectValue(objectResults, mapping, transformedValue);
             }
         }
 
@@ -331,6 +331,24 @@ public class JsonTransformer {
         }
 
         return objectResults.isEmpty() ? null : objectResults;
+    }
+
+    /** With {@code merge_object}, only an object can be placed; anything else counts as no value. */
+    private Object usableObjectValue(SchemaMapping mapping, Object value, String fieldName) {
+        if (value == null || !mapping.isMergeObject() || value instanceof Map) {
+            return value;
+        }
+        log.warn("merge_object needs an object value; ignoring the value; field={}", fieldName);
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void placeObjectValue(Map<String, Object> results, SchemaMapping mapping, Object value) {
+        if (mapping.isMergeObject()) {
+            results.putAll((Map<String, Object>) value);
+        } else {
+            populateNestedField(results, mapping.getTargetField(), value);
+        }
     }
 
     // ── String/primitive schema ──────────────────────────────────────────────

@@ -40,6 +40,14 @@ public class SchemaMapping implements Serializable {
     /** Override the schema type for this specific mapping (e.g. {@code "boolean"} inside an object). */
     private String type;
 
+    /**
+     * Object mappings only. When {@code true} and the value is an object, its keys are merged into the
+     * field's object as is, with no nesting; {@code target_field} is not used. A value that is not an
+     * object counts as no value. On a key clash the later mapping wins. Default {@code false}.
+     */
+    @JsonProperty("merge_object")
+    private boolean mergeObject;
+
     /** Arbitrary key/value arguments forwarded to the transformation. */
     @JsonProperty("sys_args")
     private Map<String, Object> sysArgs;
